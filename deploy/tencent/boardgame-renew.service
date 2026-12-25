@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew board game HTTPS certificate
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker run --rm --network host -v /var/lib/boardgame-acme/certs:/etc/letsencrypt -v /var/lib/boardgame-acme/www:/var/www/acme certbot/certbot:latest renew --cert-name boardgame-ip --quiet --no-random-sleep-on-renew
+ExecStart=/usr/bin/docker exec boardgame-edge nginx -t -c /etc/game/nginx.conf
+ExecStart=/usr/bin/docker kill --signal=HUP boardgame-edge

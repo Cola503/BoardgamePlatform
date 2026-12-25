@@ -1,0 +1,10 @@
+[Unit]
+Description=Check board game certificate twice daily
+
+[Timer]
+OnBootSec=30min
+OnUnitActiveSec=12h
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081c26">
+<title>游戏大厅 · 圆桌游馆</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/voice.css">
+<link rel="stylesheet" href="/table.css">
+<link rel="stylesheet" href="/hub/hub.css">
+<link rel="stylesheet" href="/games/uno/uno.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<header>
+  <div class="row"><button data-do="home" class="brand" aria-label="圆桌游馆，返回大厅"><img src="/mark.svg" alt=""><span>圆桌游馆</span></button>
+    <strong id="crumb">游戏大厅</strong><button id="roomCode" data-do="invite" hidden></button></div>
+  <nav><button data-do="sound" id="sound" class="icon" aria-label="音效" hidden></button><button data-do="rules" id="rules">如何加入</button><span id="who"></span></nav>
+</header>
+<div id="playLayout">
+  <main id="page" class="hall" data-hub>正在加载游戏大厅…</main>
+  <section id="myCard" class="panel" aria-label="我的身份牌" hidden></section>
+  <dialog id="popup"></dialog>
+</div>
+<div id="guessPicker" hidden role="group" aria-label="私人身份猜测"></div>
+<div id="toast" role="status"></div>
+</body>
+</html>
