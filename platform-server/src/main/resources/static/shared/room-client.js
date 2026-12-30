@@ -8,6 +8,7 @@ export class RoomClient {
   online = false;
 
   get busy() { return !!this.#pending; }
+  get windowId() { return this.#window; }
 
   api = async (route, data) => {
     if (['act','identity','listen','voice'].includes(route)) data = {...data, window:this.#window};

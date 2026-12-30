@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>忍者之夜 · 网页版规则与开发方案</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 15mm 14mm; }
+@page cover { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 10.1pt; line-height: 1.62; color: #1c2430;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+p { margin: 5pt 0; text-align: justify; orphans: 2; widows: 2; }
+h1, h2, h3, h4 { font-weight: 700; color: #12263f; line-height: 1.35; }
+h1.chapter {
+  font-size: 20pt; color: #8C1F1C; margin: 0 0 4mm 0; padding-bottom: 2.5mm;
+  border-bottom: 2.4pt double #8C1F1C; break-before: page; letter-spacing: .04em;
+}
+h1.chapter .num { font-size: 26pt; margin-right: 3mm; color: #1F3A5F; }
+h2 { break-after: avoid; font-size: 13.2pt; margin: 6mm 0 2mm; padding-left: 2.6mm; border-left: 3.2pt solid #8C1F1C; }
+h3 { break-after: avoid; font-size: 11pt; margin: 4mm 0 1.6mm; color: #1F3A5F; }
+h4 { font-size: 10.2pt; margin: 3mm 0 1mm; color: #4a4136; }
+.lead { font-size: 10.6pt; color: #33404f; background: #f7f5f0; border-left: 3pt solid #C8A24A; padding: 3mm 4mm; margin: 3mm 0 5mm; }
+ul, ol { margin: 4pt 0 4pt 0; padding-left: 6.2mm; }
+li { margin: 2.2pt 0; text-align: left; }
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 3.5mm; font-size: 8.7pt; line-height: 1.45; }
+thead { display: table-header-group; }
+th { background: #1F3A5F; color: #fff; font-weight: 600; text-align: left; padding: 1.6mm 2mm; border: .4pt solid #1F3A5F; }
+td { padding: 1.5mm 2mm; border: .4pt solid #c8ccd3; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f6f7f9; }
+tr { break-inside: avoid; }
+table.compact td, table.compact th { padding: 1.1mm 1.6mm; font-size: 8.3pt; }
+.note { background: #fbf6ea; border-left: 3pt solid #C8A24A; padding: 2.4mm 3.4mm; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+.warn { background: #fdf0ef; border-left: 3pt solid #B3272D; padding: 2.4mm 3.4mm; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; background: #f1f2f4; padding: 0 1mm; border-radius: 1mm; }
+pre { font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.45; background: #f4f5f7; border-left: 2.4pt solid #8C1F1C; padding: 2.4mm 3mm; white-space: pre-wrap; break-inside: avoid; margin: 2.5mm 0; }
+.tag { display: inline-block; font-size: 7.6pt; padding: .3mm 1.4mm; border-radius: 1mm; background: #e8ecf2; color: #1F3A5F; margin-right: 1mm; }
+.tag.red { background: #f7e3e3; color: #8C1F1C; }
+.tag.gold { background: #f6edd6; color: #7a5c14; }
+.tag.purple { background: #ece4f3; color: #5a3f78; }
+.kicker { font-size: 8.6pt; letter-spacing: .18em; color: #8C1F1C; text-transform: uppercase; margin-bottom: 1mm; }
+.small { font-size: 8.6pt; color: #5b6675; }
+.center { text-align: center; }
+
+/* 封面 */
+.cover { page: cover; position: relative; height: 296mm; width: 210mm; margin: 0; overflow: hidden; break-after: page; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.coverMask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,12,20,.55) 0%, rgba(8,12,20,.10) 30%, rgba(8,12,20,.34) 52%, rgba(8,12,20,.90) 74%, rgba(8,12,20,.97) 100%); }
+.coverText { position: absolute; left: 18mm; right: 18mm; bottom: 20mm; color: #fff; }
+.coverKicker { font-size: 8.8pt; letter-spacing: .26em; color: #E9CB8A; margin-bottom: 3mm; }
+.coverTitle { font-size: 54pt; margin: 0; color: #fff; letter-spacing: .12em; text-shadow: 0 2mm 6mm rgba(0,0,0,.45); }
+.coverSub { font-size: 13pt; color: #f1e4cb; margin-top: 2mm; letter-spacing: .06em; }
+.coverLine { width: 34mm; height: 2.6pt; background: #C0392B; margin: 5mm 0 4mm; }
+.coverDesc { font-size: 11pt; color: #e8e2d6; margin: 0 0 5mm; }
+.coverMeta { font-size: 8.6pt; color: #b9b2a4; letter-spacing: .04em; }
+
+/* 目录 */
+.toc { margin-top: 3mm; }
+.toc ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 9mm; }
+.toc > ol > li { break-inside: avoid; margin: 0 0 2.2mm; font-size: 9.2pt; }
+.toc .l1 { font-weight: 700; color: #8C1F1C; font-size: 9.8pt; }
+.toc .l2 { color: #33404f; padding-left: 4mm; font-size: 8.9pt; }
+.toc .n { display: inline-block; min-width: 8mm; color: #1F3A5F; }
+
+/* 信息页 */
+.metaGrid { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin-top: 2mm; }
+.metaGrid td { border: none; border-bottom: .4pt solid #dfe2e7; padding: 2.4mm 1mm; vertical-align: top; }
+.metaGrid td.k { width: 30mm; color: #6b7686; }
+
+/* 卡面示意 */
+.wire { position: relative; width: 62mm; height: 106mm; border: 1pt solid #1F3A5F; background: #fff; margin: 0 0 3mm; }
+.wire .zone { position: absolute; border: .6pt dashed #9aa4b1; display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #6b7686; text-align: center; }
+.wire .z1 { left: 2mm; top: 2mm; right: 2mm; height: 62mm; background: #efe9dd url('../素材/卡面样张.jpg') center/cover no-repeat; color: #fff; text-shadow: 0 0 2mm rgba(0,0,0,.7); border-style: solid; }
+.wire .z2 { right: 3mm; top: 3mm; width: 9mm; height: 9mm; border-radius: 50%; background: #8C1F1C; color: #fff; border: none; font-size: 9pt; font-weight: 700; }
+.wire .z3 { left: 2mm; top: 66mm; right: 2mm; height: 7mm; }
+.wire .z4 { left: 2mm; top: 74mm; right: 2mm; height: 11mm; }
+.wire .z5 { left: 2mm; top: 86mm; right: 2mm; height: 18mm; }
+.legend { font-size: 8.6pt; }
+.legend td { border-bottom: .4pt solid #e3e6ea; }
+.legend .no { display: inline-block; width: 5mm; height: 5mm; line-height: 5mm; text-align: center; background: #8C1F1C; color: #fff; font-size: 7.6pt; border-radius: 50%; margin-right: 1.6mm; }
+.split { display: flex; gap: 7mm; align-items: flex-start; }
+.split > div { flex: 1; }
+
+/* 牌桌线框 */
+.tableau { width: 100%; border: 1pt solid #1F3A5F; background: #f4f6f9; padding: 3mm; font-size: 8pt; }
+.tableau .row { display: flex; gap: 3mm; margin-bottom: 3mm; }
+.tableau .cell { flex: 1; border: .6pt dashed #7e8a99; background: #fff; padding: 2.2mm; min-height: 12mm; }
+.tableau .cell b { font-size: 8pt; color: #1F3A5F; }
+.tableau .cell span { display: block; font-size: 7.2pt; color: #7b8592; margin-top: .6mm; }
+.track { display: flex; gap: 2mm; }
+.track div { flex: 1; text-align: center; padding: 1.6mm 1mm; border: .6pt solid #B3272D; background: #fdf3f2; font-size: 7.4pt; color: #8C1F1C; }
+.track div.on { background: #8C1F1C; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="cover">
+  <img src="../素材/封面.jpg" alt="剪纸风格忍者之夜封面">
+  <div class="coverMask"></div>
+  <div class="coverText">
+    <div class="coverKicker">BOARDGAMEPLATFORM · GAME #3</div>
+    <h1 class="coverTitle">忍者之夜</h1>
+    <div class="coverSub">Night of the Ninja　—　PC 端网页版</div>
+    <div class="coverLine"></div>
+    <p class="coverDesc">完整规则 · 44 张卡牌设计 · 圆桌游馆接入开发方案</p>
+    <div class="coverMeta">版本 v1.0　｜　2026-12-29　｜　目标工程 D:\Project\BoardgamePlatform</div>
+  </div>
+</section>
+
+<!-- ============ 文档信息 ============ -->
+<h1 class="chapter" style="break-before:auto"><span class="num">00</span>文档说明</h1>
+
+<table class="metaGrid">
+  <tr><td class="k">文档名称</td><td>忍者之夜 · 网页版规则与开发方案</td></tr>
+  <tr><td class="k">文档版本</td><td>v1.0（首版，规则冻结稿）</td></tr>
+  <tr><td class="k">编写日期</td><td>2026-12-29</td></tr>
+  <tr><td class="k">适用工程</td><td>BoardgamePlatform · 圆桌游馆（Java 21 + Spring Boot 4.0.9 模块化单体）</td></tr>
+  <tr><td class="k">规则基准</td><td>Brotherwise Games《Night of the Ninja》第 1 版第 1 印规则书（2020/2021）、官方 FAQ + 策略指南；繁体中文版（狗吠火车 / 栢龙）术语</td></tr>
+  <tr><td class="k">目标读者</td><td>产品 / 规则策划、客户端与服务端开发、测试与验收</td></tr>
+  <tr><td class="k">配套产出</td><td>本文档 PDF；<span class="mono">game-ninja</span> 规则模块；<span class="mono">static/games/ninja</span> 牌桌；接口与判例文档增补</td></tr>
+</table>
+
+<h3>三条阅读建议</h3>
+<ul>
+  <li>只想核对玩法：读 <b>第 2 章</b>，其中 2.12 是一局完整的示例局，2.13–2.14 是所有容易吵起来的判例。</li>
+  <li>要评估工作量与排期：读 <b>第 4 章</b> 的 4.2–4.6（模型与协议）和 4.12（里程碑与工作量）。</li>
+  <li>要做美术或印厂打样：读 <b>第 3 章</b> 的 3.3–3.6，含尺寸、分区坐标与配色值。</li>
+</ul>
+
+<div class="note">
+<b>本方案的立场：</b>线上版只做“把实体动作等价搬到电脑上”，不改任何胜负判定。实体里靠手势、目光和桌谈完成的部分（同时亮牌、临时反悔、私下看牌后说谎），线上用“同步决策窗 + 私密视图 + 聊天/语音”逐项对应，并在 2.14 逐条登记为<b>实现约定</b>，与规则本身分开管理。后续若正式引入官方 2 人变体或扩展，按新增版本号处理，不覆盖 v1 快照。
+</div>
+
+<h3>修订记录</h3>
+<table class="compact">
+  <thead><tr><th style="width:18mm">版本</th><th style="width:24mm">日期</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>v1.0</td><td>2026-12-29</td><td>首版：完整规则、44 张卡牌规格、模块与协议设计、里程碑与验收清单。</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 目录 ============ -->
+<h1 class="chapter" style="break-before:page"><span class="num">§</span>目录</h1>
+<nav class="toc">
+<ol>
+  <li class="l1"><span class="n">1</span>项目概述</li>
+  <li class="l2"><span class="n">1.1</span>产品目标与定位</li>
+  <li class="l2"><span class="n">1.2</span>与实体版的一致性基线</li>
+  <li class="l2"><span class="n">1.3</span>范围与非目标</li>
+  <li class="l2"><span class="n">1.4</span>术语与命名对照</li>
+  <li class="l2"><span class="n">1.5</span>交付物清单</li>
+
+  <li class="l1"><span class="n">2</span>游戏规则（完整规范）</li>
+  <li class="l2"><span class="n">2.1</span>组件</li>
+  <li class="l2"><span class="n">2.2</span>人数配置与开局设置</li>
+  <li class="l2"><span class="n">2.3</span>胜利条件</li>
+  <li class="l2"><span class="n">2.4</span>一轮的四个步骤</li>
+  <li class="l2"><span class="n">2.5</span>轮抽细则</li>
+  <li class="l2"><span class="n">2.6</span>夜晚：同时亮牌与序号结算</li>
+  <li class="l2"><span class="n">2.7</span>五个阶段逐条</li>
+  <li class="l2"><span class="n">2.8</span>三张特殊牌</li>
+  <li class="l2"><span class="n">2.9</span>死亡与“死人还能说话”</li>
+  <li class="l2"><span class="n">2.10</span>揭示与排名比较算法</li>
+  <li class="l2"><span class="n">2.11</span>荣誉标记与终局</li>
+  <li class="l2"><span class="n">2.12</span>完整示例局（7 人）</li>
+  <li class="l2"><span class="n">2.13</span>官方 FAQ 判例</li>
+  <li class="l2"><span class="n">2.14</span>线上实现约定与边界判例</li>
+
+  <li class="l1"><span class="n">3</span>卡牌设计</li>
+  <li class="l2"><span class="n">3.1</span>牌表总览（44 张）</li>
+  <li class="l2"><span class="n">3.2</span>流派牌设计</li>
+  <li class="l2"><span class="n">3.3</span>忍者牌卡面版式规范</li>
+  <li class="l2"><span class="n">3.4</span>33 张忍者牌逐张规格</li>
+  <li class="l2"><span class="n">3.5</span>状态标记与图标体系</li>
+  <li class="l2"><span class="n">3.6</span>美术风格与素材清单</li>
+  <li class="l2"><span class="n">3.7</span>动效与音效</li>
+  <li class="l2"><span class="n">3.8</span>可打印版本（可选）</li>
+
+  <li class="l1"><span class="n">4</span>开发方案</li>
+  <li class="l2"><span class="n">4.1</span>技术栈与现有平台</li>
+  <li class="l2"><span class="n">4.2</span>新增模块与类清单</li>
+  <li class="l2"><span class="n">4.3</span>领域模型与快照</li>
+  <li class="l2"><span class="n">4.4</span>阶段状态机</li>
+  <li class="l2"><span class="n">4.5</span>命令协议</li>
+  <li class="l2"><span class="n">4.6</span>视图投影与隐私矩阵</li>
+  <li class="l2"><span class="n">4.7</span>计时、超时与电脑玩家</li>
+  <li class="l2"><span class="n">4.8</span>随机性与可复现</li>
+  <li class="l2"><span class="n">4.9</span>前端牌桌设计</li>
+  <li class="l2"><span class="n">4.10</span>接入平台的六个步骤</li>
+  <li class="l2"><span class="n">4.11</span>测试与验收清单</li>
+  <li class="l2"><span class="n">4.12</span>里程碑与工作量</li>
+  <li class="l2"><span class="n">4.13</span>风险与对策</li>
+
+  <li class="l1"><span class="n">A</span>附录 A · 卡牌数据表结构</li>
+  <li class="l1"><span class="n">B</span>附录 B · 判例索引</li>
+  <li class="l1"><span class="n">C</span>附录 C · 参考资料与合规提示</li>
+</ol>
+</nav>
+
+<!-- ============ 第 1 章 ============ -->
+<h1 class="chapter"><span class="num">1</span>项目概述</h1>
+
+<p class="lead">给圆桌游馆加第三款游戏：《忍者之夜》。它和前两款互补——阿瓦隆是长局、强对抗的身份推理，UNO 是纯手牌管理，《忍者之夜》是 5 分钟一轮、每轮重开阵营、死人也能得分的高人数社交推理，正好补上“8–11 人还能开局”的位置。</p>
+
+<h2>1.1 产品目标与定位</h2>
+<p>做出一个<b>能在浏览器里完整打完一局 4–11 人《忍者之夜》</b>的牌桌：建房 → 等候 → 发牌 → 两轮轮抽 → 夜晚五阶段 → 揭示 → 结算 → 下一轮 → 有人到 10 分终局。规则判定与实体版逐条一致，仅在“同时动作”的时机上做等价替代。</p>
+
+<table>
+  <thead><tr><th style="width:26mm">维度</th><th>目标</th></tr></thead>
+  <tbody>
+    <tr><td>规则一致性</td><td>胜负、平局、卡牌效果、结算顺序与官方规则书 1:1；所有偏差登记在 2.14，可逐条评审。</td></tr>
+    <tr><td>人数</td><td>4–11 人，好友房与单人试玩（电脑补位）都支持；8 人以上不因为等待而拖慢。</td></tr>
+    <tr><td>单轮时长</td><td>真人局 5–8 分钟；同步窗与反应窗默认值可调，房主可在等候室改。</td></tr>
+    <tr><td>信息公平</td><td>服务器只投影“这个人此刻应该看到的东西”；私人信息（流派、手牌、标记分值）永不出现在公共视图。</td></tr>
+    <tr><td>可接续</td><td>刷新、断线、换窗口都能回到原座位；房主掉线 60 秒后自动移交（平台已有逻辑）。</td></tr>
+    <tr><td>可运营</td><td>沿用现有 <span class="mono">/api/games</span> 目录开关，可单独关闭新建而不影响已开局房间。</td></tr>
+  </tbody>
+</table>
+
+<h2>1.2 与实体版的一致性基线</h2>
+<p>实体版有大量动作依赖“人眼 + 人手 + 嘴”：同时亮牌、偷看别人牌、当面说“我是仙鹤 2 号”。线上必须把这些动作翻译成机器可判定的事件，同时不改变任何一条胜负规则。逐项对应关系如下。</p>
+
+<table>
+  <thead><tr><th style="width:32mm">实体动作</th><th style="width:52mm">线上等价实现</th><th>是否改动规则</th></tr></thead>
+  <tbody>
+    <tr><td>暗抽流派牌、自己看一眼</td><td>发牌即私密投影；本人 <span class="mono">self.house</span> 可见，他人不可见</td><td>否</td></tr>
+    <tr><td>三人手牌、留一传二、再留一弃一</td><td>服务端一次性发 3 张，两轮 <span class="mono">pick</span>，第二张由服务端从收到的 2 张中提供</td><td>否</td></tr>
+    <tr><td>“谁有密探？”全场同时亮牌</td><td>每阶段开 15 秒同步决策窗，窗内所有人秘密提交，窗关闭后统一公开并按序号结算</td><td>否（时序等价）</td></tr>
+    <tr><td>看了牌向全桌撒谎</td><td>私密视图 + 房内聊天/语音；系统不替玩家公开任何信息</td><td>否</td></tr>
+    <tr><td>被刺杀时甩出镜僧/殉道者</td><td>击杀进入 10 秒反应窗，仅被杀者可见“是否反制”</td><td>否（时序等价）</td></tr>
+    <tr><td>从布袋里摸一枚荣誉标记</td><td>服务端从剩余标记池随机抽取，仅本人可见分值</td><td>否</td></tr>
+    <tr><td>隐士随机看对方一张手牌</td><td>服务端从目标剩余手牌中随机抽一张投影给施放者（符合官方 FAQ）</td><td>否</td></tr>
+    <tr><td>变形者把两张流派牌对调</td><td>服务端交换两张牌归属；被换者此后 <span class="mono">self.house</span> 显示“未知”，需再用牌查看</td><td>否</td></tr>
+    <tr><td>“我看着你打错了”——打错牌收回</td><td>同步窗内可撤回（未公开），窗关闭后不可撤回</td><td>否</td></tr>
+  </tbody>
+</table>
+
+<h2>1.3 范围与非目标</h2>
+<div class="split">
+  <div>
+    <h3>本期做（v1.0）</h3>
+    <ul>
+      <li>4–11 人好友房、单人试玩、再来一局。</li>
+      <li>33 张忍者牌 + 11 张流派牌 + 35 枚荣誉标记的完整结算。</li>
+      <li>桌上聊天；语音沿用平台现有能力（默认关闭，房间可开）。</li>
+      <li>对局日志（谁在哪个阶段出了几号牌、谁死了、谁拿了几枚标记）。</li>
+      <li>电脑玩家（仅用自己可见信息决策）。</li>
+    </ul>
+  </div>
+  <div>
+    <h3>本期不做</h3>
+    <ul>
+      <li>官方 2 人变体（每人控 3 名成员）——规则书单独发布，留作 v1.1。</li>
+      <li>观战席、回放录制、排行榜与赛季。</li>
+      <li>自定义牌组 / 玩家自制卡（会破坏“与实体一致”的基线）。</li>
+      <li>实体美术资源的直接复用（版权，见附录 C）。</li>
+      <li>跨服多实例（平台当前为单实例单写者）。</li>
+    </ul>
+  </div>
+</div>
+
+<h2>1.4 术语与命名对照</h2>
+<p>繁体中文版与简体习惯译名不一致，工程里统一用<b>英文标识 + 简体展示名</b>，避免同一张牌出现三种叫法。</p>
+
+<table class="compact">
+  <thead><tr><th style="width:22mm">英文 / 工程标识</th><th style="width:26mm">简体展示名</th><th style="width:24mm">繁体版叫法</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>House · <span class="mono">LOTUS / CRANE / RONIN</span></td><td>莲华 / 仙鹤 / 浪人</td><td>蓮花 / 仙鶴 / 浪人</td><td>三个阵营；浪人只在奇数人局出现</td></tr>
+    <tr><td>Rank</td><td>位阶（1 最高）</td><td>數字</td><td>流派牌上的 1–5；比较时数字小者胜</td></tr>
+    <tr><td>Spy</td><td>密探</td><td>密探</td><td>阶段 1</td></tr>
+    <tr><td>Mystic</td><td>隐士</td><td>隱士</td><td>阶段 2</td></tr>
+    <tr><td>Trickster</td><td>骗徒</td><td>騙徒</td><td>阶段 3，六张各不相同</td></tr>
+    <tr><td>Blind Assassin</td><td>盲眼刺客</td><td>盲眼刺客</td><td>阶段 4</td></tr>
+    <tr><td>Shinobi</td><td>上忍</td><td>上忍</td><td>阶段 5</td></tr>
+    <tr><td>Honor token</td><td>荣誉标记</td><td>榮譽標記</td><td>值 2/3/4，暗扣</td></tr>
+    <tr><td>Draft</td><td>轮抽</td><td>輪抽</td><td>每人留 2 弃 1</td></tr>
+    <tr><td>House Reveal</td><td>揭示</td><td>揭示</td><td>存活者亮牌定胜负</td></tr>
+  </tbody>
+</table>
+
+<h2>1.5 交付物清单</h2>
+<table>
+  <thead><tr><th style="width:44mm">交付物</th><th style="width:30mm">位置</th><th>验收口径</th></tr></thead>
+  <tbody>
+    <tr><td>本文档（PDF）</td><td><span class="mono">docs/忍者之夜/</span></td><td>规则可被人按文操作打完一局；卡表与代码一致</td></tr>
+    <tr><td>规则模块 <span class="mono">game-ninja</span></td><td><span class="mono">game-ninja/</span></td><td><span class="mono">mvn -Pcoverage verify</span> 全绿，规则用例覆盖五阶段与全部特殊牌</td></tr>
+    <tr><td>牌桌前端</td><td><span class="mono">static/games/ninja/</span></td><td>桌面与手机各一档布局；无横向滚动；断线可恢复</td></tr>
+    <tr><td>接口与判例增补</td><td><span class="mono">docs/接口功能.md</span>、<span class="mono">docs/圆桌游馆/03-接口与边界判例.md</span></td><td>新增命令、视图字段、错误码与 2.14 判例一一对应</td></tr>
+    <tr><td>自动化验证</td><td><span class="mono">verification/ninja.test.mjs</span></td><td>建房到终局的脚本化对局；隐私断言（他人流派/手牌不可见）</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 第 2 章 ============ -->
+<h1 class="chapter"><span class="num">2</span>游戏规则（完整规范）</h1>
+
+<p class="lead">本章是可以直接拿去教人和写代码的规则文本。凡是规则书没有明说、但线上必须给一个确定答案的地方，都标了判例编号，统一收在 2.14。</p>
+
+<h2>2.1 组件</h2>
+<table>
+  <thead><tr><th style="width:34mm">组件</th><th style="width:16mm">数量</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>流派牌 House</td><td>11</td><td>莲华 1–5、仙鹤 1–5、浪人 X。数字越小位阶越高。</td></tr>
+    <tr><td>忍者牌 Ninja</td><td>33</td><td>密探 6、隐士 6、骗徒 6（各不相同）、盲眼刺客 6、上忍 6，加镜僧、殉道者、首脑各 1。牌角数字（1–6 或 I–VI）决定同阶段内的结算次序。</td></tr>
+    <tr><td>荣誉标记</td><td>35</td><td>忍镖形，暗面数值 2 / 3 / 4。抽到后暗扣在自己面前，可随时私看。</td></tr>
+    <tr><td>立牌</td><td>11</td><td>身份座标；被击杀时推倒表示出局（线上用座位状态表示）。</td></tr>
+    <tr><td>布袋</td><td>1</td><td>装荣誉标记，抽取必须盲抽（线上由服务端随机）。</td></tr>
+  </tbody>
+</table>
+
+<h2>2.2 人数配置与开局设置</h2>
+<p>先按人数取出等量的莲华与仙鹤流派牌，从 1 号开始依次加牌；人数为奇数时额外放入浪人。然后把流派牌洗混、每人暗发一张，忍者牌洗混、每人发 3 张。</p>
+
+<table>
+  <thead><tr><th style="width:14mm">人数</th><th style="width:20mm">莲华</th><th style="width:20mm">仙鹤</th><th style="width:18mm">浪人</th><th style="width:24mm">未发出的忍者牌</th><th>备注</th></tr></thead>
+  <tbody>
+    <tr><td>4</td><td>1–2</td><td>1–2</td><td>—</td><td>21 张</td><td>最小局，信息最紧</td></tr>
+    <tr><td>5</td><td>1–2</td><td>1–2</td><td>X</td><td>18 张</td><td>浪人第一次登场</td></tr>
+    <tr><td>6</td><td>1–3</td><td>1–3</td><td>—</td><td>15 张</td><td>推荐新手局</td></tr>
+    <tr><td>7</td><td>1–3</td><td>1–3</td><td>X</td><td>12 张</td><td>规则书示例局</td></tr>
+    <tr><td>8</td><td>1–4</td><td>1–4</td><td>—</td><td>9 张</td><td></td></tr>
+    <tr><td>9</td><td>1–4</td><td>1–4</td><td>X</td><td>6 张</td><td></td></tr>
+    <tr><td>10</td><td>1–5</td><td>1–5</td><td>—</td><td>3 张</td><td></td></tr>
+    <tr><td>11</td><td>1–5</td><td>1–5</td><td>X</td><td>0 张</td><td>33 张刚好发完，全场没有未发牌</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+<b>为什么 11 人最特别：</b>每人 3 张刚好用光 33 张，弃牌堆固定 11 张，未发牌为 0。于是“哪些牌还没出现”变成纯推理题：任何一张没在桌上出现过的牌，只可能在某人手里或弃牌堆里，这让老手的记牌价值陡增。
+</div>
+
+<h2>2.3 胜利条件</h2>
+<ul>
+  <li><b>单轮胜利</b>：所有存活者揭示流派牌，<b>存活者中位阶最高（数字最小）的那一家</b>赢得本轮；该家全体（包括本轮已死的人）各得 1 枚荣誉标记。浪人单独判定：只要活着就得 1 枚。</li>
+  <li><b>整局胜利</b>：任意一轮结算后，有人标记总值 ≥ 10 分，该轮结束时公开标记比大小，分值最高者获胜；同分则共同获胜。</li>
+</ul>
+
+<h2>2.4 一轮的四个步骤</h2>
+<table>
+  <thead><tr><th style="width:10mm">#</th><th style="width:38mm">步骤</th><th>发生什么</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>发流派 · 轮抽</td><td>暗发流派牌；每人 3 张忍者牌，留 1 传 2，再留 1 弃 1。最终每人 <b>2 张手牌</b>，弃牌堆 = 人数张。</td></tr>
+    <tr><td>2</td><td>夜晚（五个阶段）</td><td>按 密探 → 隐士 → 骗徒 → 盲眼刺客 → 上忍 依次进行。每个阶段可打出该阶段的任意张牌，同阶段按牌角数字 1→6 结算。</td></tr>
+    <tr><td>3</td><td>揭示</td><td>存活者亮流派；首脑可在此申报；比较位阶定胜负。</td></tr>
+    <tr><td>4</td><td>结算</td><td>胜方全家 + 存活浪人各抽 1 枚标记；检查是否有人 ≥ 10 分。</td></tr>
+  </tbody>
+</table>
+
+<h2>2.5 轮抽细则</h2>
+<ol>
+  <li>每人发 3 张忍者牌，只许自己看。</li>
+  <li>第一轮：每人选 1 张扣在自己面前，剩下 <b>2 张面朝下传给左手边</b>的人。</li>
+  <li>第二轮：从右手边收到 2 张，选 1 张扣下，剩下 <b>1 张面朝下丢到桌子中央</b>形成弃牌堆。</li>
+  <li>手牌最终为 2 张；弃牌堆内容对所有人保密，只有盗墓者能翻看。</li>
+</ol>
+<p class="small">传牌方向固定向左，因此“你收到谁的牌”是可推理的公开事实；这也是线上唯一需要额外提示的公共信息（例如“你的第 2 张来自 3 号座位”）。</p>
+
+<h2>2.6 夜晚：同时亮牌与序号结算</h2>
+<p>每个阶段开始时，任何玩家都可以喊出阶段名（“谁有密探？”），想打的人同时亮牌；亮出后按牌角数字 <b>1→6</b> 依次执行。线上把“同时”实现为一段 15 秒的同步决策窗，窗内提交互不可见，窗关闭后统一公开。</p>
+<ul>
+  <li><b>可以不打</b>：手里有密探也可以扣着，用来诈唬别人“我没情报”；但一旦跳过，这张牌本轮就作废，不能回头再打。</li>
+  <li><b>可以打多张</b>：同一阶段持有两张同阶段牌（如两张上忍）可都打出，按各自数字依次结算。</li>
+  <li><b>出牌即公开</b>：牌面、出牌者、序号全部公开；“谁在第几号位出了什么”本身就是情报。</li>
+  <li><b>无人出牌</b>：直接进入下一阶段。</li>
+  <li><b>死亡即失效</b>：在轮到自己结算之前被杀死，这张牌就浪费了（反应牌除外）。</li>
+</ul>
+
+<h2>2.7 五个阶段逐条</h2>
+
+<h3>阶段 1 · 密探 Spy（1–6）</h3>
+<p><b>效果：</b>查看一名玩家的一项信息——他的流派牌。<br>
+<b>要点：</b>只知道自己看到了什么，别人不知道你看了谁；可以如实播报、可以沉默、可以撒谎。这是全场最重要的信息源，尤其 1 号密探常常决定整轮的刀口方向。</p>
+
+<h3>阶段 2 · 隐士 Mystic（1–6）</h3>
+<p><b>效果：</b>查看一名玩家的流派牌，<b>外加他的一张忍者牌</b>（随机，由施放者从目标两张中随机选一张，官方 FAQ）。<br>
+<b>要点：</b>看到对方的杀牌（盲眼刺客 / 上忍）比看到流派更有价值——它决定“这个人下一秒能不能杀我”。</p>
+
+<h3>阶段 3 · 骗徒 Trickster（六张各不相同，1–6）</h3>
+<table class="compact">
+  <thead><tr><th style="width:8mm">序</th><th style="width:24mm">牌名</th><th>效果</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>变形者<br><span class="small">Shapeshifter</span></td><td>查看两名玩家的流派牌，可以秘密把两张牌对调。被换的两人此后<b>不能</b>再看自己的新流派（要用别的牌才能查）。</td></tr>
+    <tr><td>2</td><td>盗墓者<br><span class="small">Grave Digger</span></td><td>从弃牌堆看两张忍者牌，选一张。可以<b>立刻打出</b>，也可以放在自己面前留到后面用（相当于本轮多一张手牌）。</td></tr>
+    <tr><td>3</td><td>捣蛋鬼<br><span class="small">Troublemaker</span></td><td>查看一名玩家的流派牌，<b>可以当众公开它</b>。相当于强行给全桌一个“真情报”。</td></tr>
+    <tr><td>4</td><td>魂商<br><span class="small">Spirit Merchant</span></td><td>查看一名玩家的一枚荣誉标记<b>或</b>他的流派牌；随后可以用自己的一枚标记与他交换一枚（可换你看过的那枚，也可换没看过的）。</td></tr>
+    <tr><td>5</td><td>窃贼<br><span class="small">Thief</span></td><td><b>先公开自己的流派牌</b>，然后从标记数量比你多的玩家处拿走一枚标记（暗抽，不可挑选）。</td></tr>
+    <tr><td>6</td><td>判官<br><span class="small">Judge</span></td><td><b>先公开自己的流派牌</b>，然后选择一名玩家杀死。<b>镜僧与殉道者对它无效</b>。</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 4 · 盲眼刺客 Blind Assassin（1–6）</h3>
+<p><b>效果：</b>选择一名玩家，直接杀死。<b>不看身份</b>——这是最纯粹的赌命牌，误杀队友的经典来源。被杀者可以打出镜僧 / 殉道者反制。</p>
+
+<h3>阶段 5 · 上忍 Shinobi（1–6）</h3>
+<p><b>效果：</b>选择一名玩家，先看他的流派牌，<b>再决定是否杀死</b>。信息与杀伤合一，是全场最强的牌；代价是它排在最后，前面死了一切白搭。</p>
+
+<h2>2.8 三张特殊牌</h2>
+<table>
+  <thead><tr><th style="width:26mm">牌名</th><th style="width:22mm">时机</th><th>效果与边界</th></tr></thead>
+  <tbody>
+    <tr><td>镜僧<br><span class="small">Mirror Monk</span></td><td>反应</td><td>当上忍或盲眼刺客选择杀死你时展示：<b>取消这次击杀，改为杀死对方</b>。可多次持有（一人最多 1 张）。对判官无效。</td></tr>
+    <tr><td>殉道者<br><span class="small">Martyr</span></td><td>反应</td><td>当上忍或盲眼刺客选择杀死你时展示：你仍然死亡，但<b>获得 1 枚荣誉标记</b>。对判官无效。</td></tr>
+    <tr><td>首脑<br><span class="small">Mastermind</span></td><td>揭示</td><td>若你在揭示阶段仍存活并申报：<b>你的家族直接赢得本轮</b>，不看位阶。若持有者是浪人：本轮<b>没有任何家族获胜</b>，浪人仅凭存活拿 1 枚。</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+<b>首脑是最容易被误教的一张牌。</b>它不能让“必输的一家”翻盘成“自己拿分”，只能让<b>整个家族</b>拿分；浪人拿首脑时，两家都空手，只有浪人自己拿 1 枚。线上申报必须显式点“申报首脑”，不做自动代劳——因为持有者可能宁愿不申报（见 B-07）。
+</div>
+
+<h2>2.9 死亡与“死人还能说话”</h2>
+<ul>
+  <li>被击杀时<b>不揭示流派</b>，只把立牌推倒（线上一律显示“出局”，不显示所属）。</li>
+  <li>死者<b>仍然可以说话</b>：可以给队友递情报、可以撒谎、可以搅局。这一条是游戏体验的核心，线上必须保留文字/语音发言权。</li>
+  <li>死者不能再出任何忍者牌（包括手里没打的上忍）；唯一例外是<b>被杀当刻</b>打出镜僧或殉道者。</li>
+  <li>死者如果在胜方，本轮照样拿标记。</li>
+</ul>
+
+<h2>2.10 揭示与排名比较算法</h2>
+<p>夜晚结束后，所有存活者揭示流派牌（首脑持有者先申报）。比较规则：<b>先比各自存活者中的最高位阶；相同则比第二高；再相同比第三高，依此类推</b>。</p>
+
+<pre>// 输入：每个家族当前存活的位阶（已按升序排列）
+lotus  = sorted(ranks of alive seats whose house == LOTUS)
+crane  = sorted(ranks of alive seats whose house == CRANE)
+
+winner(lotus, crane):
+  if mastermindRevealed and holderAlive:
+      return holder == RONIN ? NO_HOUSE : houseOf(holder)
+  i = 0
+  while i &lt; min(len(lotus), len(crane)):
+      if lotus[i] != crane[i]:
+          return lotus[i] &lt; crane[i] ? LOTUS : CRANE
+      i += 1
+  if len(lotus) == len(crane): return NO_HOUSE     // 完全并列：无人获胜
+  return UNDECIDED                                  // 一方没有更多存活者，见 B-01</pre>
+
+<p>四种官方示例，直接背下来最快：</p>
+<table class="compact">
+  <thead><tr><th style="width:52mm">存活情况</th><th style="width:26mm">结果</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td>莲华 1；仙鹤 2、3、4</td><td>莲华胜</td><td>1 比 2 高，人多没用</td></tr>
+    <tr><td>莲华 2、4；仙鹤 2、3</td><td>仙鹤胜</td><td>最高位阶 2 对 2 打平，继续比下一位：3 比 4 高，仙鹤胜</td></tr>
+    <tr><td>莲华 1；仙鹤 2 + 浪人</td><td>莲华胜，浪人也拿 1 枚</td><td>浪人不参与家族比较，只看存活</td></tr>
+    <tr><td>莲华 2；仙鹤 2</td><td>无人获胜</td><td>完全并列，所有存活者各拿 1 枚</td></tr>
+  </tbody>
+</table>
+<p class="small">第二行是规则书里最常被读错的一条：<b>位阶相同才往下比</b>，而不是“人多的一方赢”。规则书原文的对照是莲华 2、4 对仙鹤 2、3，2 对 2 打平后比 3 与 4，仙鹤胜。</p>
+
+<h2>2.11 荣誉标记与终局</h2>
+<ul>
+  <li>标记一律<b>暗抽</b>：本人可以随时私看，别人只看到“你面前有几枚”。</li>
+  <li>标记池 35 枚；线上按 2 分 15 枚、3 分 12 枚、4 分 8 枚配置（实体未公开配比，期望值 2.8 分，等价近似，可在配置中改）。</li>
+  <li>抽到 10 分<b>不在当下获胜</b>，要等本轮结算结束统一判定（见 B-08）。</li>
+  <li>多人同时 ≥ 10：分值高者胜；同分并列胜利。</li>
+  <li>胜利后房主可“再来一局”，标记池重置、座位保留。</li>
+</ul>
+
+<h2>2.12 完整示例局（7 人）</h2>
+<p>7 人局：莲华 1–3、仙鹤 1–3、浪人 X 各一张。座位 1–7 顺时针。为方便阅读，<b>下表是“上帝视角”</b>，桌上没人能看到全貌。</p>
+
+<table class="compact">
+  <thead><tr><th style="width:10mm">座位</th><th style="width:18mm">初始流派</th><th style="width:34mm">手牌（轮抽后）</th><th>本轮关键动作</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>莲华 1</td><td>隐士2、上忍4</td><td>被变形者换成仙鹤 3；随后被 4 号盲眼刺客误杀（当时已是“敌方头号”）</td></tr>
+    <tr><td>2</td><td>仙鹤 2</td><td>密探2、盲眼刺客2</td><td>密探看 5 号＝仙鹤 1（确认自家头号）；盲眼刺客杀 6 号</td></tr>
+    <tr><td>3</td><td>浪人 X</td><td>密探6、捣蛋鬼3</td><td>密探看 2 号；捣蛋鬼看 4 号并公开“莲华 3”——浪人在给两家递刀</td></tr>
+    <tr><td>4</td><td>莲华 3</td><td>隐士1、盲眼刺客4</td><td>隐士看 1 号＝莲华 1（确认自家头号）；盲眼刺客杀 1 号（此时 1 号已被换牌，杀错了自家头号）</td></tr>
+    <tr><td>5</td><td>仙鹤 1</td><td>密探5、上忍1</td><td>密探看 6 号＝莲华 2；上忍看 7 号＝莲华 1，击杀</td></tr>
+    <tr><td>6</td><td>莲华 2</td><td>变形者1、密探3</td><td>变形者对调 1 号与 7 号；随后被 2 号盲眼刺客杀死</td></tr>
+    <tr><td>7</td><td>仙鹤 3</td><td>盲眼刺客5、上忍6</td><td>被换成莲华 1；上忍本要反击，但 5 号的上忍 1 号先结算，7 号先死，牌作废</td></tr>
+  </tbody>
+</table>
+
+<h3>逐阶段回放</h3>
+<ol>
+  <li><b>密探</b>（出牌者按 2→3→5→6 结算）：2 号看 5 号=仙鹤1；6 号看 7 号=仙鹤3；5 号看 6 号=莲华2；3 号看 2 号=仙鹤2。</li>
+  <li><b>隐士</b>（1→2）：4 号看 1 号=莲华1 + 一张上忍4；1 号看 4 号=莲华3 + 一张盲眼刺客4。</li>
+  <li><b>骗徒</b>（1→3）：6 号变形者对调 1 号与 7 号的流派牌（1 号变仙鹤3，7 号变莲华1，两人此后都不知道自己是谁）；3 号捣蛋鬼看 4 号并公开“莲华3”。</li>
+  <li><b>盲眼刺客</b>（2→4）：2 号杀 6 号（莲华2，敌方）；4 号杀 1 号——但 1 号此时已是仙鹤3，4 号<b>误杀</b>，而且杀掉了“敌方头号”，反而帮了仙鹤。</li>
+  <li><b>上忍</b>（1→6）：5 号看 7 号=莲华1，击杀；7 号本有上忍6 想反杀 5 号，但已出局，牌作废。</li>
+</ol>
+
+<h3>结算</h3>
+<table class="compact">
+  <thead><tr><th style="width:30mm">存活者</th><th style="width:24mm">当前流派</th><th>比较</th></tr></thead>
+  <tbody>
+    <tr><td>3 号（浪人）、4 号（莲华3）、5 号（仙鹤1）</td><td>莲华 [3] ／ 仙鹤 [1]</td><td>1 &lt; 3 → <b>仙鹤胜</b>。仙鹤全员（5 号、已死的 1 号、已死的 2 号）各抽 1 枚；浪人 3 号存活，抽 1 枚</td></tr>
+  </tbody>
+</table>
+<p><b>这一局教了三件事：</b>① 变形者能制造“自己人杀自己人”，而且被换牌的人无法自证；② 死人不影响分赃，1 号、2 号虽死仍拿到标记；③ 序号决定生死，上忍 6 号位的 7 号被上忍 1 号位的 5 号先手击杀。</p>
+
+<h2>2.13 官方 FAQ 判例</h2>
+<table class="compact">
+  <thead><tr><th style="width:8mm">#</th><th style="width:56mm">问题</th><th>官方答案</th></tr></thead>
+  <tbody>
+    <tr><td>F1</td><td>用密探/隐士看过之后，可以告诉大家吗？</td><td>可以。说真话、说谎、劝诱全都被鼓励。</td></tr>
+    <tr><td>F2</td><td>隐士看哪张手牌由谁决定？</td><td>由<b>打出隐士的人</b>从目标两张中随机选一张（不是目标给）。</td></tr>
+    <tr><td>F3</td><td>被变形者换牌后，能自己看新流派吗？</td><td>不能。只能再用另一张牌（密探/隐士/上忍/捣蛋鬼等）查看。</td></tr>
+    <tr><td>F4</td><td>盗墓者拿到的牌必须立刻打吗？</td><td>不必。可以立刻打，也可以留着后面按阶段打。</td></tr>
+    <tr><td>F5</td><td>浪人拿首脑，还能拿标记吗？</td><td>能，凭“存活”拿 1 枚；但本轮没有任何家族获胜，别人都空手。</td></tr>
+    <tr><td>F6</td><td>窃贼偷到标记后刚好 ≥10 分，立刻赢吗？</td><td>不。胜负在本轮揭示后统一判定，别人可能反超。</td></tr>
+    <tr><td>F7</td><td>牌打错顺序怎么办？</td><td>收回手牌，并且<b>全场都知道你有什么牌</b>（线上不实现“打错”，见 A-08）。</td></tr>
+    <tr><td>F8</td><td>魂商交换标记，必须换看过的那枚吗？</td><td>不必。可以用自己的任意一枚换对方任意一枚。</td></tr>
+  </tbody>
+</table>
+
+<h2>2.14 线上实现约定与边界判例</h2>
+<p>以下内容不是新规则，而是线上必须拍板的执行细节。编号在代码注释、接口文档与测试用例中复用。</p>
+
+<h3>A · 实现约定（不改规则）</h3>
+<table class="compact">
+  <thead><tr><th style="width:12mm">编号</th><th style="width:40mm">主题</th><th>约定</th></tr></thead>
+  <tbody>
+    <tr><td>A-01</td><td>同步决策窗</td><td>每个阶段 15 秒；窗内提交互不可见，可撤回；窗关闭即公开并按序号结算。超时视为“本阶段不打”。</td></tr>
+    <tr><td>A-02</td><td>反应窗</td><td>盲眼刺客/上忍宣布击杀后，目标有 10 秒决定是否打出镜僧/殉道者；超时视为放弃。判官不触发反应窗。</td></tr>
+    <tr><td>A-03</td><td>窃贼取标记</td><td>由服务端从目标标记中随机取一枚（不可挑选），与实体“暗抽”一致。</td></tr>
+    <tr><td>A-04</td><td>标记池配比</td><td>2 分 ×15、3 分 ×12、4 分 ×8 = 35 枚；配比可配置，抽完即止。</td></tr>
+    <tr><td>A-05</td><td>弃牌堆</td><td>只公开张数，不公开内容；仅盗墓者可见其中随机两张。</td></tr>
+    <tr><td>A-06</td><td>轮抽第二手</td><td>第二张的选择来自右手玩家的 2 张；界面只显示“来自 X 号座位”，不显示对方剩余牌。</td></tr>
+    <tr><td>A-07</td><td>首脑申报</td><td>揭示阶段给持有者 10 秒选择“申报/不申报”，不做自动代劳。</td></tr>
+    <tr><td>A-08</td><td>打错顺序</td><td>线上不会出现物理“打错”；等价规则是“窗内可撤回，窗关后不可撤回”，不额外惩罚。</td></tr>
+    <tr><td>A-09</td><td>桌谈</td><td>死者保留全部发言权；系统不代玩家公开任何私密信息（包括“他看了谁的牌”）。</td></tr>
+    <tr><td>A-10</td><td>同阶段多张</td><td>同一玩家可在一个阶段打出多张同阶段牌，按序号依次结算；目标可在每张结算时分别选择。</td></tr>
+  </tbody>
+</table>
+
+<h3>B · 边界判例</h3>
+<table class="compact">
+  <thead><tr><th style="width:12mm">编号</th><th style="width:44mm">情形</th><th>判定</th></tr></thead>
+  <tbody>
+    <tr><td>B-01</td><td>最高位阶打平后，一方有更低位阶存活者、另一方已无（如莲华 2 对仙鹤 2、3）</td><td>规则书只给了“2、4 对 2、3”的算例，未覆盖此情形。线上默认判<b>仍有存活者的一方</b>获胜，并在结算页写明比较过程。<span class="tag gold">需与常玩玩家确认</span></td></tr>
+    <tr><td>B-02</td><td>两家全部阵亡</td><td>无人获胜，无人得标记；浪人若存活仍得 1 枚。</td></tr>
+    <tr><td>B-03</td><td>判官击杀时目标持镜僧/殉道者</td><td>反应牌无效，目标直接死亡。</td></tr>
+    <tr><td>B-04</td><td>镜僧反杀施放者，施放者持首家？</td><td>施放者死亡即出局，其未打出的牌全部作废；不触发任何揭示效果。</td></tr>
+    <tr><td>B-05</td><td>首脑持有者在夜晚被杀</td><td>效果失效，本轮按正常位阶比较。</td></tr>
+    <tr><td>B-06</td><td>浪人持首脑并存活</td><td>两家均不胜；浪人凭存活拿 1 枚（不是“浪人单独获胜”）。</td></tr>
+    <tr><td>B-07</td><td>首脑持有者选择不申报</td><td>允许。按正常位阶比较结算（可能故意让自家不赢以避免他人拿分）。</td></tr>
+    <tr><td>B-08</td><td>窃贼/魂商操作后有人 ≥10 分</td><td>不在操作当刻结算，本轮揭示与分赃结束后统一判定。</td></tr>
+    <tr><td>B-09</td><td>变形者的两名目标可以相同吗</td><td>不可以，必须是两名不同玩家；目标数不足时报错拒绝。</td></tr>
+    <tr><td>B-10</td><td>被变形后能否用上忍查看自己的新身份</td><td>可以。上忍“选择一名玩家”包含自己（官方示例中有人对自己用上忍确认身份）。</td></tr>
+    <tr><td>B-11</td><td>已死亡玩家还能打反应牌吗</td><td>不能。反应牌只在“被选择击杀的那一瞬”可用。</td></tr>
+    <tr><td>B-12</td><td>隐士目标只剩 1 张手牌</td><td>只看那 1 张，不重抽、不失败。</td></tr>
+    <tr><td>B-13</td><td>弃牌堆不足 2 张（理论上仅小人数局后期）</td><td>有多少看多少；0 张时该效果无效并写入日志。</td></tr>
+    <tr><td>B-14</td><td>一人在同一阶段连打两张同名牌</td><td>允许；两段效果独立结算，目标可不同。</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 第 3 章 ============ -->
+<h1 class="chapter"><span class="num">3</span>卡牌设计</h1>
+
+<p class="lead">本章解决两件事：一是把 44 张牌说清楚（谁在第几阶段、几号位、做什么），二是给出可直接交付给美术和前端的设计规范（尺寸、分区、字号、配色、状态标记）。</p>
+
+<h2>3.1 牌表总览（44 张）</h2>
+<table>
+  <thead><tr><th style="width:34mm">类别</th><th style="width:16mm">张数</th><th style="width:28mm">序号体系</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>流派牌 House</td><td>11</td><td>1–5 / X</td><td>决定阵营与位阶；暗置，揭示时公开</td></tr>
+    <tr><td>密探 Spy</td><td>6</td><td>1–6</td><td>只看流派</td></tr>
+    <tr><td>隐士 Mystic</td><td>6</td><td>1–6</td><td>流派 + 对方一张手牌</td></tr>
+    <tr><td>骗徒 Trickster</td><td>6</td><td>1–6</td><td>六张六个效果：换牌、挖牌、公开、换分、偷分、判杀</td></tr>
+    <tr><td>盲眼刺客 Blind Assassin</td><td>6</td><td>1–6</td><td>盲杀一人</td></tr>
+    <tr><td>上忍 Shinobi</td><td>6</td><td>1–6</td><td>看牌后决定是否杀</td></tr>
+    <tr><td>特殊牌</td><td>3</td><td>—</td><td>镜僧（反杀）、殉道者（换分）、首脑（家族直胜）</td></tr>
+    <tr><td><b>合计</b></td><td><b>44</b></td><td></td><td>33 忍者 + 11 流派</td></tr>
+  </tbody>
+</table>
+
+<h2>3.2 流派牌设计</h2>
+<p>流派牌是全场唯一的“身份证明”，视觉上必须一眼分阵营、一眼读位阶，同时不能让别人从背面看出花色——背面完全统一。</p>
+
+<table>
+  <thead><tr><th style="width:22mm">项目</th><th style="width:24mm">莲华 Lotus</th><th style="width:24mm">仙鹤 Crane</th><th>浪人 Ronin</th></tr></thead>
+  <tbody>
+    <tr><td>主色</td><td>#1E5C8A 靛蓝</td><td>#B3272D 朱红</td><td>#6B4E8E 紫</td></tr>
+    <tr><td>辅色 / 高光</td><td>#8FC7E6 水色</td><td>#F0A3A0 霞色</td><td>#C9B6DD 雾紫</td></tr>
+    <tr><td>意象</td><td>莲池、水榭、倒影</td><td>鸟居、仙鹤、山门</td><td>孤亭、残月、断桥</td></tr>
+    <tr><td>位阶徽章</td><td colspan="2">同款双环圆形徽章，白色数字 1–5，直径 ≈ 22 mm，居中偏下</td><td>徽章内为 X，紫底白字</td></tr>
+    <tr><td>底部署名</td><td colspan="3">手写体门派名（Lotus / Crane / Ronin）+ 小号“流派牌”字样</td></tr>
+    <tr><td>尺寸</td><td colspan="3">63.5 × 88 mm（标准扑克牌），圆角 3 mm，出血 3 mm</td></tr>
+    <tr><td>背面</td><td colspan="3">统一：深墨底 + 米黄圆月 + 鸟居剪影，无任何花色差异</td></tr>
+  </tbody>
+</table>
+<div class="note">
+<b>线上等价要求：</b>位阶数字必须在<b>未放大</b>的状态下可读（桌面端缩略直径 ≥ 26 px）。流派牌在他人视角只显示“已揭示/未揭示”，不显示颜色——颜色本身就是机密。
+</div>
+
+<h2>3.3 忍者牌卡面版式规范</h2>
+<p>忍者牌沿用实体比例 <b>70 × 120 mm</b>（比扑克牌更狭长，手感上就有“忍具”感）。设计稿按 270 ppi 输出，即 <b>744 × 1276 px</b>；前端展示按 <span class="mono">--card-w</span> 变量等比缩放。</p>
+
+<div class="split">
+  <div>
+    <div class="wire">
+      <div class="zone z1">① 插画区</div>
+      <div class="zone z2">④</div>
+      <div class="zone z3">② 阶段条</div>
+      <div class="zone z4">③ 牌名 / 英文名</div>
+      <div class="zone z5">⑤ 效果文本</div>
+    </div>
+    <p class="small center">卡面分区示意（已套用样张插画）</p>
+  </div>
+  <div>
+    <table class="legend compact">
+      <thead><tr><th style="width:10mm">区</th><th style="width:34mm">名称</th><th>规格</th></tr></thead>
+      <tbody>
+        <tr><td><span class="no">1</span></td><td>插画区</td><td>744 × 888 px（上 0 → 888），满幅出血；剪影主体居中偏上</td></tr>
+        <tr><td><span class="no">2</span></td><td>阶段条</td><td>744 × 64 px，阶段专色底 + 白色阶段名（中/英）</td></tr>
+        <tr><td><span class="no">3</span></td><td>牌名区</td><td>744 × 110 px，主名 46 px 加粗，英文名 24 px 半透明</td></tr>
+        <tr><td><span class="no">4</span></td><td>序号徽章</td><td>直径 96 px，位于插画右上，距边 32 px；白字 52 px</td></tr>
+        <tr><td>5</td><td>效果文本</td><td>744 × 214 px，正文 30 px / 行高 1.5，最多 4 行</td></tr>
+        <tr><td>—</td><td>安全区</td><td>四周内缩 32 px 内不得放关键信息</td></tr>
+      </tbody>
+    </table>
+    <p class="small">圆角 12 px（≈3 mm）；外框 6 px 深墨描边；特殊牌（镜僧/殉道者/首脑）不设序号徽章，改为金色菱形“特殊”标记。</p>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th style="width:22mm">阶段</th><th style="width:24mm">专色</th><th style="width:24mm">图标</th><th>视觉要点</th></tr></thead>
+  <tbody>
+    <tr><td>密探 Spy</td><td>#C08A2E 琥珀</td><td>单眼 / 灯笼</td><td>暖黄逆光，人物藏在树影或纸窗后，视线穿过缝隙</td></tr>
+    <tr><td>隐士 Mystic</td><td>#2E5A8A 靛青</td><td>香炉 / 符纸</td><td>室内冷光，坐姿、念珠、悬浮的纸符</td></tr>
+    <tr><td>骗徒 Trickster</td><td>#6B4E8E 紫</td><td>面具 / 双面人</td><td>镜像、错位、双影，画面本身就“不对劲”</td></tr>
+    <tr><td>盲眼刺客</td><td>#A32B2B 血朱</td><td>蒙眼布 / 短刀</td><td>黑红剪影，动作幅度大，飞溅的纸屑代替血迹</td></tr>
+    <tr><td>上忍 Shinobi</td><td>#1F3A5F 墨蓝</td><td>钩爪 / 月</td><td>屋顶、满月、长围巾，最“帅”的一组，作为视觉高潮</td></tr>
+    <tr><td>特殊牌</td><td>#C8A24A 金</td><td>镜 / 香火 / 棋盘</td><td>金线描边，构图对称，明确“规则改写者”的气质</td></tr>
+  </tbody>
+</table>
+
+<h2>3.4 33 张忍者牌逐张规格</h2>
+<p>下表是<b>唯一事实来源</b>：卡面文案、代码里的效果文本、测试断言都从这里派生。编号规则 <span class="mono">NN-&lt;阶段&gt;-&lt;序号&gt;</span>。</p>
+
+<table class="compact">
+  <thead><tr><th style="width:19mm">编号</th><th style="width:22mm">牌名</th><th style="width:15mm">阶段</th><th style="width:8mm">序</th><th>效果文本（卡面用）</th><th style="width:38mm">数字实现注记</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">NN-SPY-1</td><td>密探</td><td>密探</td><td>1</td><td>查看一名玩家的流派牌。</td><td>私密投影，仅施放者可见</td></tr>
+    <tr><td class="mono">NN-SPY-2</td><td>密探</td><td>密探</td><td>2</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SPY-3</td><td>密探</td><td>密探</td><td>3</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SPY-4</td><td>密探</td><td>密探</td><td>4</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SPY-5</td><td>密探</td><td>密探</td><td>5</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SPY-6</td><td>密探</td><td>密探</td><td>6</td><td>同上</td><td></td></tr>
+
+    <tr><td class="mono">NN-MYS-1</td><td>隐士</td><td>隐士</td><td>1</td><td>查看一名玩家的流派牌，以及他的一张忍者牌。</td><td>随机取一张（F2）</td></tr>
+    <tr><td class="mono">NN-MYS-2</td><td>隐士</td><td>隐士</td><td>2</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-MYS-3</td><td>隐士</td><td>隐士</td><td>3</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-MYS-4</td><td>隐士</td><td>隐士</td><td>4</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-MYS-5</td><td>隐士</td><td>隐士</td><td>5</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-MYS-6</td><td>隐士</td><td>隐士</td><td>6</td><td>同上</td><td></td></tr>
+
+    <tr><td class="mono">NN-TRK-1</td><td>变形者</td><td>骗徒</td><td>1</td><td>查看两名玩家的流派牌，可以秘密对调；两人此后不能再查看自己的新流派。</td><td>目标 2 名；交换归属；self.house 置为未知</td></tr>
+    <tr><td class="mono">NN-TRK-2</td><td>盗墓者</td><td>骗徒</td><td>2</td><td>查看弃牌堆中的两张忍者牌，选一张；可以立刻打出，或留到之后使用。</td><td>新增“面前牌”区，最多 1 张</td></tr>
+    <tr><td class="mono">NN-TRK-3</td><td>捣蛋鬼</td><td>骗徒</td><td>3</td><td>查看一名玩家的流派牌，可以当众公开它。</td><td>公开事件写入公共日志</td></tr>
+    <tr><td class="mono">NN-TRK-4</td><td>魂商</td><td>骗徒</td><td>4</td><td>查看一名玩家的一枚荣誉标记或流派牌，然后可以用自己的一枚标记与他交换一枚。</td><td>两段式：查看 → 可选交换</td></tr>
+    <tr><td class="mono">NN-TRK-5</td><td>窃贼</td><td>骗徒</td><td>5</td><td>先公开自己的流派牌，然后从标记多于你的玩家处拿走一枚标记。</td><td>目标限“标记数 &gt; 自己”；随机取（A-03）</td></tr>
+    <tr><td class="mono">NN-TRK-6</td><td>判官</td><td>骗徒</td><td>6</td><td>先公开自己的流派牌，然后杀死一名玩家；镜僧与殉道者无效。</td><td>不触发反应窗（A-02）</td></tr>
+
+    <tr><td class="mono">NN-ASS-1</td><td>盲眼刺客</td><td>盲眼刺客</td><td>1</td><td>选择一名玩家并杀死他。</td><td>触发反应窗</td></tr>
+    <tr><td class="mono">NN-ASS-2</td><td>盲眼刺客</td><td>盲眼刺客</td><td>2</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-ASS-3</td><td>盲眼刺客</td><td>盲眼刺客</td><td>3</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-ASS-4</td><td>盲眼刺客</td><td>盲眼刺客</td><td>4</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-ASS-5</td><td>盲眼刺客</td><td>盲眼刺客</td><td>5</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-ASS-6</td><td>盲眼刺客</td><td>盲眼刺客</td><td>6</td><td>同上</td><td></td></tr>
+
+    <tr><td class="mono">NN-SHI-1</td><td>上忍</td><td>上忍</td><td>1</td><td>选择一名玩家，查看其流派牌，然后可以杀死他。</td><td>两段式：查看 → 决定杀否；可对自己使用（B-10）</td></tr>
+    <tr><td class="mono">NN-SHI-2</td><td>上忍</td><td>上忍</td><td>2</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SHI-3</td><td>上忍</td><td>上忍</td><td>3</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SHI-4</td><td>上忍</td><td>上忍</td><td>4</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SHI-5</td><td>上忍</td><td>上忍</td><td>5</td><td>同上</td><td></td></tr>
+    <tr><td class="mono">NN-SHI-6</td><td>上忍</td><td>上忍</td><td>6</td><td>同上</td><td></td></tr>
+
+    <tr><td class="mono">NN-MON</td><td>镜僧</td><td>特殊</td><td>—</td><td>当上忍或盲眼刺客选择杀死你时展示：改为杀死对方。</td><td>反应，仅在反应窗可用；对判官无效</td></tr>
+    <tr><td class="mono">NN-MAR</td><td>殉道者</td><td>特殊</td><td>—</td><td>当上忍或盲眼刺客选择杀死你时展示：你死亡，并获得一枚荣誉标记。</td><td>反应；死亡仍计入家族结算</td></tr>
+    <tr><td class="mono">NN-MAS</td><td>首脑</td><td>特殊</td><td>—</td><td>若你在揭示阶段仍存活，你的家族赢得本轮。</td><td>揭示阶段申报；浪人触发 B-06</td></tr>
+  </tbody>
+</table>
+
+<h2>3.5 状态标记与图标体系</h2>
+<table class="compact">
+  <thead><tr><th style="width:30mm">状态</th><th style="width:26mm">视觉</th><th>位置与说明</th></tr></thead>
+  <tbody>
+    <tr><td>存活</td><td>立牌正立 + 呼吸微光</td><td>座位卡左上；自己的座位加金色描边</td></tr>
+    <tr><td>出局</td><td>立牌倾倒 + 灰度</td><td>座位卡整体降饱和，名字后加“出局”；<b>不显示流派</b></td></tr>
+    <tr><td>已出牌</td><td>牌面缩略图贴到桌心</td><td>桌心按阶段分栏，牌按序号横排，出牌者座位号标在牌下</td></tr>
+    <tr><td>待反应</td><td>红色脉冲 + 倒计时环</td><td>仅被击杀者可见的浮层，“镜僧/殉道者/放弃”</td></tr>
+    <tr><td>身份未知</td><td>问号牌背 + 紫边</td><td>被变形者换牌后，本人视角的流派位显示“未知”</td></tr>
+    <tr><td>已公开</td><td>牌面小图标 + 全桌可见</td><td>窃贼/判官自曝、捣蛋鬼公开他人时出现</td></tr>
+    <tr><td>标记数</td><td>忍镖图标 ×N（不显示分值）</td><td>座位卡右下；自己的标记可点开看分值</td></tr>
+    <tr><td>首脑申报</td><td>金色菱形 + 全桌高亮</td><td>揭示阶段触发，写进结算横幅</td></tr>
+  </tbody>
+</table>
+
+<h2>3.6 美术风格与素材清单</h2>
+<p>实体版是 Ben Charman 的手工剪纸摄影。线上要做<b>同气质、不同资产</b>：多层纸片剪影 + 逆光透光 + 纸张纤维纹理，避免写实插画，避免任何实体牌面的复刻。</p>
+<table>
+  <thead><tr><th style="width:40mm">素材</th><th style="width:16mm">数量</th><th style="width:30mm">规格</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td>阶段插画</td><td>33</td><td>744 × 888 px，PNG/WebP</td><td>每张忍者牌一幅，允许同阶段复用构图骨架、换主体与配色</td></tr>
+    <tr><td>流派建筑</td><td>11</td><td>672 × 928 px</td><td>莲华 5 + 仙鹤 5 + 浪人 1</td></tr>
+    <tr><td>卡背</td><td>2</td><td>744 × 1276 / 672 × 928</td><td>忍者牌背、流派牌背</td></tr>
+    <tr><td>桌布底图</td><td>1</td><td>2560 × 1440 px</td><td>夜色屋顶 + 远处灯火，压暗到 18% 亮度</td></tr>
+    <tr><td>图标集</td><td>≈18</td><td>SVG</td><td>五阶段、镜/香/棋、忍镖、问号、倾倒立牌等</td></tr>
+    <tr><td>封面与宣传</td><td>2</td><td>1240 × 1740 px</td><td>大厅卡片横幅、本文档封面</td></tr>
+  </tbody>
+</table>
+<p class="small">本方案附带的封面与卡面样张即为风格基准：<b>深墨底 + 满月 + 剪纸层叠 + 朱红点缀</b>，人物只给剪影，不给面部细节。</p>
+
+<h2>3.7 动效与音效</h2>
+<table class="compact">
+  <thead><tr><th style="width:32mm">时机</th><th style="width:60mm">动效</th><th>音效</th></tr></thead>
+  <tbody>
+    <tr><td>阶段开始</td><td>桌心阶段条从左推入，当前阶段点亮，其余压暗</td><td>一声太鼓 + 纸摩擦</td></tr>
+    <tr><td>同时亮牌</td><td>牌从各座位同时飞向桌心，按序号自动排序</td><td>连续三声短促“唰”</td></tr>
+    <tr><td>击杀</td><td>目标立牌倾倒，画面 80 ms 红闪 + 纸屑飘落</td><td>短促刀风 + 木牌落地</td></tr>
+    <tr><td>镜僧反制</td><td>镜面翻转，红线从目标折回施放者</td><td>金属颤音</td></tr>
+    <tr><td>变形者对调</td><td>两张牌在半空互换位置，紫雾扫过</td><td>纸张翻面</td></tr>
+    <tr><td>抽标记</td><td>忍镖从布袋飞出，落位后翻面 300 ms</td><td>金属碰撞</td></tr>
+    <tr><td>终局</td><td>所有标记翻开，最高分座位金框+印章落下</td><td>钟声 + 印章</td></tr>
+  </tbody>
+</table>
+<p class="small">弱网与“减少动态效果”系统设置下，全部退化为 120 ms 交叉淡入；音效可全局静音，默认音量 40%。</p>
+
+<h2>3.8 可打印版本（可选）</h2>
+<p>如果后续要给线下试玩做一套实体牌，直接复用同一套卡面资产，按项目里 <span class="mono">print/</span> 的既有做法出片：</p>
+<ul>
+  <li>单卡 70 × 120 mm（忍者）/ 63.5 × 88 mm（流派），出血 3 mm，圆角 3 mm。</li>
+  <li>CMYK、300 ppi、总墨量 ≤ 300%；深墨底需加 10% 网点防糊。</li>
+  <li>双面：正面卡面、背面统一牌背；按“正反交替”排版，一张 A4 排 6 张忍者牌或 9 张流派牌。</li>
+  <li>附一张速查卡（五阶段 + 序号 + 判例编号），尺寸同流派牌。</li>
+</ul>
+
+<!-- ============ 第 4 章 ============ -->
+<h1 class="chapter"><span class="num">4</span>开发方案</h1>
+
+<p class="lead">按平台现有约定新增第四个 Maven 模块 <span class="mono">game-ninja</span>，复用房间锁、快照提交、SSE 投影、房主移交与回收策略，只写这款游戏的规则与视图。前端按需加载到 <span class="mono">static/games/ninja/</span>。</p>
+
+<h2>4.1 技术栈与现有平台</h2>
+<table>
+  <thead><tr><th style="width:34mm">层次</th><th style="width:44mm">现状</th><th>本品复用方式</th></tr></thead>
+  <tbody>
+    <tr><td>运行时</td><td>Java 21、Spring Boot 4.0.9、Maven 3.10（依赖走 <span class="mono">.cache/m2</span>）</td><td>不引入新依赖；随机用 <span class="mono">SecureRandom</span></td></tr>
+    <tr><td>进程模型</td><td>模块化单体，单实例；<span class="mono">LiveRoom</span> 持有房间锁，命令串行提交</td><td>规则代码无锁、无 IO、只改草稿状态（同 UnoRules）</td></tr>
+    <tr><td>规则接口</td><td><span class="mono">Game&lt;S&gt;</span>：info/initial/begin/move/view/privateView/deadline/tick</td><td>实现一个 <span class="mono">Ninja</span> 类，Bean 注册进 <span class="mono">GameRegistry</span></td></tr>
+    <tr><td>存档</td><td>单行 JSON 快照（<span class="mono">code, game, version, rev, expires_at, snapshot</span>），按旧 rev 条件更新</td><td>快照版本 1；状态里只放可序列化的规则数据</td></tr>
+    <tr><td>实时</td><td>SSE 完整个人视图，非增量；队列有界，慢连接断开重连</td><td>每阶段只推“视图”，不推事件流，前端自行 diff</td></tr>
+    <tr><td>前端</td><td>原生 ES Module，<span class="mono">hub.js</span> 静态映射按需加载，公共 <span class="mono">room-client.js</span> 管会话与窗口接管</td><td>新增一条映射 + 一个 <span class="mono">index.js</span></td></tr>
+  </tbody>
+</table>
+
+<h2>4.2 新增模块与类清单</h2>
+<table>
+  <thead><tr><th style="width:38mm">类</th><th style="width:30mm">职责</th><th>关键点</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">Ninja</span></td><td>平台适配层</td><td>实现 <span class="mono">Game&lt;NinjaState&gt;</span>；<span class="mono">info("ninja", "忍者之夜", 4, 11, …)</span>；命令白名单校验；deadline/tick 交给计时器</td></tr>
+    <tr><td><span class="mono">NinjaCards</span></td><td>静态牌库</td><td>33 张忍者牌 + 11 张流派牌；不可变 catalog，按 ID 查定义</td></tr>
+    <tr><td><span class="mono">NinjaState</span></td><td>版本化快照</td><td>轮次、阶段、座位、手牌、弃牌、标记池、待决动作</td></tr>
+    <tr><td><span class="mono">NinjaDraft</span></td><td>发牌与轮抽</td><td>洗牌、发 3、两轮选择、传牌、弃牌；不接触视图</td></tr>
+    <tr><td><span class="mono">NinjaNight</span></td><td>夜晚推进</td><td>同步窗收集 → 排序 → 逐张结算 → 击杀/反应 → 下一阶段</td></tr>
+    <tr><td><span class="mono">NinjaReveal</span></td><td>揭示与结算</td><td>首脑申报、位阶比较（2.10）、标记发放、终局判定</td></tr>
+    <tr><td><span class="mono">NinjaViews</span></td><td>投影</td><td>显式白名单构建 Map，禁止反射私有状态</td></tr>
+    <tr><td><span class="mono">NinjaBots</span></td><td>电脑玩家</td><td>只读自己可见的信息，产出合法命令</td></tr>
+  </tbody>
+</table>
+
+<h2>4.3 领域模型与快照</h2>
+<pre>public final class NinjaState {
+  public int round;              // 第几轮，从 1 开始
+  public int step;               // 夜晚小阶段 0..4，-1 表示非夜晚
+  public String stagePhase;      // draft / night / reaction / reveal / scoring
+  public List&lt;Integer&gt; order;    // 顺时针座位顺序，固定不变
+  public Map&lt;Integer, Seat&gt; seats;
+  public Deque&lt;String&gt; deck;     // 剩余忍者牌（洗混后）
+  public List&lt;String&gt; discard;   // 弃牌堆，内容保密
+  public Map&lt;String, Integer&gt; tokenPool;  // "2"→15, "3"→12, "4"→8
+  public Pending pending;        // 当前待决：出牌 / 击杀 / 交换 / 申报
+  public Long windowEndsAt;      // 同步窗或反应窗截止
+  public List&lt;LogEntry&gt; log;     // 公开日志，最多 80 条
+
+  public static final class Seat {
+    public String house;         // LOTUS:1..5 / CRANE:1..5 / RONIN
+    public boolean houseKnown;   // 被变形者换牌后为 false
+    public boolean alive = true;
+    public List&lt;String&gt; hand;    // 最多 2 张（盗墓者可能 3 张）
+    public List&lt;String&gt; shelf;   // 盗墓者留在面前的牌
+    public Map&lt;String,Integer&gt; plays; // 本阶段已提交，未公开
+    public List&lt;Integer&gt; tokens; // 自己的标记分值，仅本人可见
+  }
+}</pre>
+
+<p>快照示例（写入 <span class="mono">platform_rooms.snapshot</span>，UTF-8 JSON，版本 1）：</p>
+<pre>{"round":2,"step":3,"stagePhase":"night","order":[1,2,3,4,5,6,7],
+ "seats":{"1":{"house":"LOTUS:1","houseKnown":false,"alive":false,"hand":[],"shelf":[],"tokens":[2,3]},
+          "3":{"house":"RONIN","houseKnown":true,"alive":true,"hand":["NN-SPY-6"],"shelf":["NN-ASS-3"],"tokens":[4]}},
+ "deck":["NN-MYS-5","..."],"discard":["NN-SPY-1","..."],
+ "tokenPool":{"2":11,"3":9,"4":6},
+ "pending":{"kind":"PLAY","cards":["NN-TRK-1","NN-TRK-5"]},
+ "windowEndsAt":1767000000000,"log":[{"r":2,"s":"spy","t":"2 号打出密探(2)"}]}</pre>
+
+<div class="warn">
+<b>私有数据边界：</b><span class="mono">tokenPool</span> 的剩余数量可以公开（避免抽空），但每个座位的 <span class="mono">tokens</span> 分值、<span class="mono">house</span> 归属、<span class="mono">hand</span> 内容只能进 <span class="mono">privateView</span>。日志只记“谁在哪个阶段出了几号牌”，不记“他看到了什么”。
+</div>
+
+<h2>4.4 阶段状态机</h2>
+<table class="compact">
+  <thead><tr><th style="width:28mm">room.phase</th><th style="width:14mm">step</th><th style="width:34mm">进入条件</th><th>出口</th></tr></thead>
+  <tbody>
+    <tr><td>lobby</td><td>—</td><td>平台生命周期</td><td>房主 start → 发牌</td></tr>
+    <tr><td>draft</td><td>—</td><td>发 3 张，进入第 1 次选择</td><td>全员选完 2 轮 → night/0</td></tr>
+    <tr><td>night</td><td>0 密探</td><td>开 15 秒同步窗</td><td>窗闭 → 逐张结算 → step 1</td></tr>
+    <tr><td>night</td><td>1 隐士</td><td>同上</td><td>→ step 2</td></tr>
+    <tr><td>night</td><td>2 骗徒</td><td>同上；含目标/两段式交互</td><td>→ step 3</td></tr>
+    <tr><td>night</td><td>3 盲眼刺客</td><td>同上；击杀可进入 reaction</td><td>→ step 4</td></tr>
+    <tr><td>night</td><td>4 上忍</td><td>同上；两段式（看→杀）</td><td>全部结算 → reveal</td></tr>
+    <tr><td>reaction</td><td>—</td><td>目标持镜僧/殉道者</td><td>10 秒内响应或超时 → 回到当前 step 继续</td></tr>
+    <tr><td>reveal</td><td>—</td><td>存活者亮牌；首脑申报窗</td><td>比较位阶 → scoring</td></tr>
+    <tr><td>scoring</td><td>—</td><td>发标记、写结算横幅</td><td>有人 ≥10 → end；否则 8 秒后 draft</td></tr>
+    <tr><td>end</td><td>—</td><td>平台生命周期</td><td>房主 rematch → lobby/draft</td></tr>
+  </tbody>
+</table>
+
+<h2>4.5 命令协议</h2>
+<p>全部走 <span class="mono">POST /api/act</span>，公共字段 <span class="mono">code, window, stage, type</span> 由平台校验；下表只列各自附加字段。</p>
+
+<table class="compact">
+  <thead><tr><th style="width:22mm">type</th><th style="width:44mm">附加字段</th><th style="width:24mm">允许阶段</th><th>效果与校验</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">pick</span></td><td><span class="mono">cardId:string</span></td><td>draft</td><td>必须在自己手牌内；每人每轮 1 次；两人都选完后自动传牌</td></tr>
+    <tr><td><span class="mono">play</span></td><td><span class="mono">cardId, target?:int, target2?:int, option?:string</span></td><td>night</td><td>牌必须在手牌/面前牌中、阶段匹配、本人存活；同阶段可多次提交不同牌</td></tr>
+    <tr><td><span class="mono">revoke</span></td><td><span class="mono">cardId</span></td><td>night（窗内）</td><td>撤回未公开的提交；窗闭后拒绝</td></tr>
+    <tr><td><span class="mono">choose</span></td><td><span class="mono">option:string</span></td><td>night</td><td>两段式第二步：<span class="mono">kill|spare</span>、<span class="mono">swap|keep</span>、<span class="mono">reveal|hide</span>、<span class="mono">take|pass</span></td></tr>
+    <tr><td><span class="mono">react</span></td><td><span class="mono">cardId, accept:boolean</span></td><td>reaction</td><td>仅被击杀者；无牌或拒绝则死亡</td></tr>
+    <tr><td><span class="mono">mastermind</span></td><td><span class="mono">reveal:boolean</span></td><td>reveal</td><td>仅持有者；默认不申报</td></tr>
+    <tr><td><span class="mono">ready</span></td><td><span class="mono">ready:boolean</span></td><td>lobby</td><td>平台通用</td></tr>
+    <tr><td><span class="mono">chat</span></td><td><span class="mono">text:string</span></td><td>任意（含 end）</td><td>死者可发；300 字上限，内存保留 100 条</td></tr>
+    <tr><td><span class="mono">config</span></td><td><span class="mono">size:int, windows?:{sync,react,intel}</span></td><td>lobby</td><td>房主改人数与窗口秒数（8–30）</td></tr>
+  </tbody>
+</table>
+
+<p>错误码沿用平台：参数缺失/越权 → 400；阶段不符、座位不符、牌不在手 → 400 且丢弃草稿；重复提交 → 幂等忽略并返回当前视图。</p>
+
+<h2>4.6 视图投影与隐私矩阵</h2>
+<div class="split">
+  <div>
+    <h3>公共视图（所有人相同）</h3>
+    <table class="compact">
+      <tbody>
+        <tr><td><span class="mono">round, step, stagePhase</span></td><td>轮次与阶段</td></tr>
+        <tr><td><span class="mono">seats[].seat/name/bot/online</span></td><td>平台基础字段</td></tr>
+        <tr><td><span class="mono">seats[].alive</span></td><td>是否出局（不含流派）</td></tr>
+        <tr><td><span class="mono">seats[].tokenCount</span></td><td>标记数量，不含分值</td></tr>
+        <tr><td><span class="mono">seats[].revealedHouse</span></td><td>仅揭示/被公开时出现</td></tr>
+        <tr><td><span class="mono">table[step]</span></td><td>已公开的牌：座位、牌 ID、序号</td></tr>
+        <tr><td><span class="mono">discardCount, deckCount</span></td><td>张数</td></tr>
+        <tr><td><span class="mono">windowEndsAt, log, result</span></td><td>倒计时、日志、上轮结算</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h3>个人视图（仅活跃窗口）</h3>
+    <table class="compact">
+      <tbody>
+        <tr><td><span class="mono">self.house</span></td><td>自己的流派；被换牌后为 <span class="mono">null</span> + <span class="mono">unknown:true</span></td></tr>
+        <tr><td><span class="mono">self.hand[]</span></td><td>自己的手牌（完整定义）</td></tr>
+        <tr><td><span class="mono">self.shelf[]</span></td><td>盗墓者留在面前的牌</td></tr>
+        <tr><td><span class="mono">self.tokens[]</span></td><td>自己的标记分值</td></tr>
+        <tr><td><span class="mono">self.intel[]</span></td><td>本轮自己查到的情报（座位→流派/牌）</td></tr>
+        <tr><td><span class="mono">self.allowed[]</span></td><td>可执行动作白名单</td></tr>
+        <tr><td><span class="mono">self.pending</span></td><td>待选目标 / 待反应 / 待申报</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<table class="compact">
+  <thead><tr><th style="width:40mm">信息</th><th style="width:22mm">自己</th><th style="width:22mm">队友</th><th style="width:22mm">对手</th><th>旁观/日志</th></tr></thead>
+  <tbody>
+    <tr><td>自己的流派</td><td>可见</td><td>不可见</td><td>不可见</td><td>不可见</td></tr>
+    <tr><td>自己的手牌</td><td>可见</td><td>不可见（隐士除外）</td><td>不可见（隐士除外）</td><td>不可见</td></tr>
+    <tr><td>标记分值</td><td>可见</td><td>仅数量</td><td>仅数量</td><td>仅数量</td></tr>
+    <tr><td>弃牌堆内容</td><td colspan="2">仅盗墓者可见 2 张</td><td>不可见</td><td>仅张数</td></tr>
+    <tr><td>他人已出的牌</td><td colspan="3">公开</td><td>公开</td></tr>
+  </tbody>
+</table>
+
+<h2>4.7 计时、超时与电脑玩家</h2>
+<table>
+  <thead><tr><th style="width:30mm">场景</th><th style="width:22mm">默认时长</th><th style="width:34mm">超时处理</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>轮抽选择</td><td>30 秒</td><td>随机保留一张</td><td>两轮各自计时；全员选完立即推进，不必等满</td></tr>
+    <tr><td>夜晚同步窗</td><td>15 秒</td><td>视为本阶段不出牌</td><td>全员提交后提前关闭；有牌未决时保持开启</td></tr>
+    <tr><td>两段式选择</td><td>15 秒</td><td>默认 <span class="mono">spare / keep / hide / pass</span></td><td>击杀默认“不杀”，保守优先</td></tr>
+    <tr><td>反应窗</td><td>10 秒</td><td>视为放弃</td><td>仅被杀者可操作</td></tr>
+    <tr><td>首脑申报</td><td>10 秒</td><td>不申报</td><td>避免误伤“故意不报”的策略</td></tr>
+    <tr><td>结算展示</td><td>8 秒</td><td>自动进入下一轮</td><td>房主可点“继续”提前</td></tr>
+  </tbody>
+</table>
+<p><b>电脑玩家</b>分三层：① 规则层——保证输出合法命令；② 信息层——只维护自己的 <span class="mono">intel</span>，不读全量状态；③ 策略层——用密探/隐士优先查未知座位，已知敌方最高位阶则用盲眼刺客/上忍下手，被变形后先用上忍自查身份，标记落后时优先抢分（窃贼/魂商）。机器人延迟 1.5–3 秒，模拟思考。</p>
+
+<h2>4.8 随机性与可复现</h2>
+<ul>
+  <li>洗牌用 <span class="mono">SecureRandom</span> + Fisher-Yates；每人 3 张按座位顺序发，剩余进 <span class="mono">deck</span>。</li>
+  <li>标记抽取按剩余权重实时计算，抽到哪枚先洗池再抽，避免“同值连出”。</li>
+  <li>隐士随机选牌、窃贼随机取标记，都走同一 RNG 实例，便于测试注入固定种子。</li>
+  <li>生产快照不存种子；测试用构造器注入 <span class="mono">Random</span>（同 <span class="mono">Uno(Random)</span> 的做法）。</li>
+  <li>所有随机结果写入 <b>私密</b> 日志，便于复盘但不泄露给其他座位。</li>
+</ul>
+
+<h2>4.9 前端牌桌设计</h2>
+<div class="tableau">
+  <div class="row">
+    <div class="cell" style="flex:2"><b>顶部：阶段轨道</b><span>密探 → 隐士 → 骗徒 → 盲眼刺客 → 上忍，当前阶段高亮 + 剩余秒数</span></div>
+    <div class="cell"><b>右侧：日志 / 聊天</b><span>公开日志倒序 + 房内聊天，可折叠</span></div>
+  </div>
+  <div class="row">
+    <div class="cell"><b>圆桌座位（4–11 人）</b><span>每人一张座位卡：立牌、名字、标记数、出局态、已出牌缩略图</span></div>
+  </div>
+  <div class="row">
+    <div class="cell" style="flex:2"><b>桌心：本阶段出牌区</b><span>按序号排列的已公开牌，牌下标注出牌者座位号</span></div>
+    <div class="cell"><b>自己</b><span>流派（或“未知”）、标记、面前的盗墓牌</span></div>
+  </div>
+  <div class="row">
+    <div class="cell" style="flex:2"><b>手牌区（底部）</b><span>2 张手牌大图；可出牌时浮起 + 描边；点击后展开目标选择</span></div>
+    <div class="cell"><b>主按钮</b><span>出牌 / 撤回 / 跳过 / 确认击杀 / 申报首脑</span></div>
+  </div>
+</div>
+
+<h3>交互流程</h3>
+<ol>
+  <li><b>轮抽</b>：三张牌并排，点选一张 → 高亮 → 确认；第二轮从右手两张中选一张，剩下一张动画飞向桌心弃牌堆。</li>
+  <li><b>出牌</b>：点手牌 → 浮层选目标（座位卡高亮可点）→ 若该牌有两段式，先出牌再弹“杀/不杀”“换/不换”。</li>
+  <li><b>同步窗</b>：顶部倒计时环；窗内可撤回；窗关闭时所有牌同时飞向桌心并自动排序。</li>
+  <li><b>被击杀</b>：全屏红色脉冲 + 浮层“你被选中了”，列出可用的镜僧/殉道者与“放弃”，10 秒倒计时。</li>
+  <li><b>揭示</b>：自己的流派牌翻开动画；首脑持有者出现“申报”按钮；结算横幅写清“哪家胜、为什么”。</li>
+  <li><b>断线恢复</b>：回到牌桌只取新视图，不重放动画；恢复时若同步窗已关闭，直接显示结果。</li>
+</ol>
+
+<h2>4.10 接入平台的六个步骤</h2>
+<ol>
+  <li><b>新建模块</b>：<span class="mono">game-ninja/pom.xml</span> 引用 <span class="mono">platform-core</span>，父 <span class="mono">pom.xml</span> 加 <span class="mono">&lt;module&gt;</span>，<span class="mono">platform-server</span> 加依赖。</li>
+  <li><b>实现接口</b>：<span class="mono">Ninja</span> 实现 <span class="mono">Game&lt;NinjaState&gt;</span>，<span class="mono">info()</span> 返回 <span class="mono">id="ninja"</span>、4–11 人、<span class="mono">voice=false</span>；<span class="mono">snapshotVersion()=1</span>。</li>
+  <li><b>注册 Bean</b>：在 <span class="mono">BoardgameApplication</span> 中 <span class="mono">@Bean Ninja ninja()</span>，由 <span class="mono">GameRegistry</span> 注入；确认 <span class="mono">/api/games</span> 出现新条目且 ID 不重复。</li>
+  <li><b>前端挂载</b>：<span class="mono">static/games/ninja/index.js</span> 导出 <span class="mono">mount/destroy/rules/help</span>；<span class="mono">hub.js</span> 的 <span class="mono">games</span> 映射加 <span class="mono">['ninja',{title:'忍者之夜',size:7,genre:'身份推理',load:()=>import('../games/ninja/index.js')}]</span>。</li>
+  <li><b>开关与文案</b>：<span class="mono">application.properties</span> 增加 <span class="mono">platform.ninja-create-enabled</span>，cloud 配置按需开启；大厅文案与规则页同步。</li>
+  <li><b>验证与文档</b>：新增 <span class="mono">verification/ninja.test.mjs</span>；更新 <span class="mono">docs/接口功能.md</span>、<span class="mono">docs/architecture.md</span> 第 5 节与本目录判例。</li>
+</ol>
+
+<h2>4.11 测试与验收清单</h2>
+<table class="compact">
+  <thead><tr><th style="width:8mm">#</th><th style="width:44mm">用例</th><th>期望</th></tr></thead>
+  <tbody>
+    <tr><td>T01</td><td>4/7/11 人开局</td><td>流派张数、浪人有无、未发牌数正确</td></tr>
+    <tr><td>T02</td><td>轮抽两轮</td><td>人手 2 张、弃牌堆 = 人数、传牌方向向左</td></tr>
+    <tr><td>T03</td><td>同阶段多张同名牌</td><td>按序号依次结算，互不吞并（A-10）</td></tr>
+    <tr><td>T04</td><td>跳过即作废</td><td>本阶段未出的牌后续不能再出</td></tr>
+    <tr><td>T05</td><td>盲眼刺客误杀队友</td><td>照常死亡，不揭示流派，队友仍可发言</td></tr>
+    <tr><td>T06</td><td>镜僧反制</td><td>击杀取消、施放者死亡、目标存活</td></tr>
+    <tr><td>T07</td><td>殉道者</td><td>目标死亡并立即获得 1 枚标记</td></tr>
+    <tr><td>T08</td><td>判官击杀反应牌</td><td>镜僧/殉道者均不可用（B-03）</td></tr>
+    <tr><td>T09</td><td>变形者换牌</td><td>两人 <span class="mono">houseKnown=false</span>；上忍可自查（B-10）</td></tr>
+    <tr><td>T10</td><td>盗墓者留牌后使用</td><td>跨阶段可用，阶段匹配才可出</td></tr>
+    <tr><td>T11</td><td>窃贼取标记</td><td>仅可选标记数更多者；取后不立即终局（B-08）</td></tr>
+    <tr><td>T12</td><td>魂商交换</td><td>任意两枚互换，分值随之转移</td></tr>
+    <tr><td>T13</td><td>位阶比较四例</td><td>与 2.10 的四个示例一致</td></tr>
+    <tr><td>T14</td><td>完全并列</td><td>无人获胜，存活者各 1 枚</td></tr>
+    <tr><td>T15</td><td>B-01 前缀并列</td><td>按约定判定并在结算文案中说明</td></tr>
+    <tr><td>T16</td><td>首脑：家族 / 浪人 / 被杀 / 不申报</td><td>四种分支结果正确</td></tr>
+    <tr><td>T17</td><td>终局判定</td><td>≥10 分者公布；同分并列；不提前结束</td></tr>
+    <tr><td>T18</td><td>隐私断言</td><td>他人视图不含手牌、流派、标记分值</td></tr>
+    <tr><td>T19</td><td>断线重连</td><td>恢复同一座位与阶段，不重复结算</td></tr>
+    <tr><td>T20</td><td>快照兼容</td><td>版本 1 可恢复；未知版本拒绝启动</td></tr>
+  </tbody>
+</table>
+
+<h2>4.12 里程碑与工作量</h2>
+<table>
+  <thead><tr><th style="width:12mm">阶段</th><th style="width:48mm">内容</th><th style="width:16mm">人日</th><th>完成标志</th></tr></thead>
+  <tbody>
+    <tr><td>M0</td><td>规则冻结、B-01 等边界与常玩玩家对齐、卡表评审</td><td>2</td><td>本文档 v1.0 签字版</td></tr>
+    <tr><td>M1</td><td>模块骨架、牌库、发牌与轮抽、基础视图</td><td>3</td><td>T01–T02 通过</td></tr>
+    <tr><td>M2</td><td>夜晚五阶段、同步窗、两段式、击杀与反应</td><td>5</td><td>T03–T10 通过</td></tr>
+    <tr><td>M3</td><td>揭示、位阶比较、标记结算、终局</td><td>2</td><td>T13–T17 通过</td></tr>
+    <tr><td>M4</td><td>牌桌前端（桌面 + 手机）、动效、断线恢复</td><td>6</td><td>真人对局可完整打完</td></tr>
+    <tr><td>M5</td><td>电脑玩家、联调、隐私/弱网测试、文档与发布脚本</td><td>4</td><td>T18–T20 通过，可上线</td></tr>
+    <tr><td colspan="2"><b>合计</b></td><td><b>22 人日</b></td><td>约 4–5 周（1 人全职）</td></tr>
+  </tbody>
+</table>
+
+<h2>4.13 风险与对策</h2>
+<table class="compact">
+  <thead><tr><th style="width:40mm">风险</th><th style="width:16mm">等级</th><th>对策</th></tr></thead>
+  <tbody>
+    <tr><td>同步窗让“同时亮牌”的紧张感变弱</td><td>中</td><td>窗关闭瞬间统一飞牌 + 按序号依次高亮结算，配节奏音效；窗长可调到 8 秒</td></tr>
+    <tr><td>桌谈是核心乐趣，纯文字聊天会降温</td><td>高</td><td>默认开文字，房间可开语音（复用平台能力）；结算页保留“刚才谁说了什么”的日志回溯</td></tr>
+    <tr><td>隐藏分数导致后期“猜谁快赢”体验差</td><td>中</td><td>只公开标记数量（实体也是如此），并在每人座位显示“距 10 分可能还差几枚”的区间提示（可选开关）</td></tr>
+    <tr><td>B-01 这类规则书未覆盖的并列</td><td>中</td><td>M0 阶段与常玩玩家确认；代码集中在一处判断，改一个常量即可</td></tr>
+    <tr><td>被变形者后玩家不知道自己是谁，易误操作</td><td>低</td><td>明确显示“未知”，并在上忍/密探可选目标里高亮自己</td></tr>
+    <tr><td>美术资产侵权</td><td>高</td><td>只做同风格自绘，不复刻实体插画、Logo 与排版；文档与商店文案注明“非官方实现”（附录 C）</td></tr>
+    <tr><td>11 人局信息过载</td><td>低</td><td>座位卡紧凑化、桌心只显示本阶段牌、日志按阶段折叠</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 附录 ============ -->
+<h1 class="chapter"><span class="num">A</span>附录 A · 卡牌数据表结构</h1>
+<p>前端渲染、后端判定、印厂出片共用一份 <span class="mono">ninja-cards.csv</span>，建议放在 <span class="mono">game-ninja/src/main/resources/</span>，构建时校验数量与 ID 唯一。</p>
+<table class="compact">
+  <thead><tr><th style="width:18mm">字段</th><th style="width:20mm">类型</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">id</td><td>string</td><td>唯一 ID，如 <span class="mono">NN-SHI-3</span></td></tr>
+    <tr><td class="mono">kind</td><td>enum</td><td>HOUSE / SPY / MYSTIC / TRICKSTER / ASSASSIN / SHINOBI / SPECIAL</td></tr>
+    <tr><td class="mono">name_cn / name_en</td><td>string</td><td>简体名 / 英文名</td></tr>
+    <tr><td class="mono">house / rank</td><td>enum / int</td><td>仅流派牌：LOTUS/CRANE/RONIN 与 1–5/X</td></tr>
+    <tr><td class="mono">phase / order</td><td>int / int</td><td>1–5 与 1–6；特殊牌为空</td></tr>
+    <tr><td class="mono">text_cn</td><td>string</td><td>卡面效果文本（与 3.4 一致）</td></tr>
+    <tr><td class="mono">effect</td><td>enum</td><td>代码分支键：<span class="mono">LOOK_HOUSE / LOOK_HOUSE_CARD / SWAP_HOUSE / DIG / REVEAL_HOUSE / SWAP_TOKEN / STEAL_TOKEN / KILL / KILL_IF_ENEMY / REACT_MIRROR / REACT_MARTYR / WIN_HOUSE</span></td></tr>
+    <tr><td class="mono">art</td><td>string</td><td>插画文件名；空则用阶段默认图</td></tr>
+  </tbody>
+</table>
+<pre>id,kind,name_cn,name_en,house,rank,phase,order,text_cn,effect,art
+NN-SPY-2,SPY,密探,Spy,,,1,2,查看一名玩家的流派牌。,LOOK_HOUSE,spy_2.webp
+NN-TRK-1,TRICKSTER,变形者,Shapeshifter,,,3,1,查看两名玩家的流派牌，可以秘密对调……,SWAP_HOUSE,trk_1.webp
+NN-MAS,SPECIAL,首脑,Mastermind,,,,,若你在揭示阶段仍存活，你的家族赢得本轮。,WIN_HOUSE,mas.webp</pre>
+
+<h1 class="chapter"><span class="num">B</span>附录 B · 判例索引</h1>
+<table class="compact">
+  <thead><tr><th style="width:22mm">编号段</th><th style="width:18mm">数量</th><th>内容与去处</th></tr></thead>
+  <tbody>
+    <tr><td>F1–F8</td><td>8</td><td>官方 FAQ；对应 2.13，代码注释引用 F 编号</td></tr>
+    <tr><td>A-01–A-10</td><td>10</td><td>线上实现约定（时序、随机、撤回、申报）；对应 4.5 与 4.7</td></tr>
+    <tr><td>B-01–B-14</td><td>14</td><td>边界判定；对应 <span class="mono">NinjaNight</span>/<span class="mono">NinjaReveal</span> 的单测用例 T05–T16</td></tr>
+  </tbody>
+</table>
+<p class="small">维护规则：任何新判例先加编号、写进本文档，再改代码；禁止只改代码不改文档，避免下一个人重蹈覆辙。</p>
+
+<h1 class="chapter"><span class="num">C</span>附录 C · 参考资料与合规提示</h1>
+<h3>规则来源</h3>
+<ul>
+  <li>Brotherwise Games，《Night of the Ninja》第 1 版第 1 印规则书（2020 印刷，2021 发行）。</li>
+  <li>Brotherwise Games 官方 FAQ + 策略指南（含隐士随机选牌、变形后不可自查、浪人 + 首脑等口径）。</li>
+  <li>繁体中文版（狗吠火车 / 栢龙，译名《忍者之夜》）术语对照，用于统一简繁叫法。</li>
+</ul>
+<h3>合规提示</h3>
+<ul>
+  <li><b>玩法不受版权保护，表达受保护。</b>实现规则、自绘美术、自写文案是安全的；<b>不得</b>扫描或复刻实体卡面插画、Logo、字体排版。</li>
+  <li>对外命名建议保留“忍者之夜”作为玩法说明，同时标注“非官方实现 / 仅供好友娱乐”，不进行商业售卖或替换官方产品。</li>
+  <li>若未来考虑上架分发，需重新评估商标与美术授权；本方案默认仅作为 BoardgamePlatform 内部好友房功能。</li>
+  <li>本文档中的示例局、判例编号、卡牌 ID 均为工程约定，不构成官方裁定。</li>
+</ul>
+
+<div class="note" style="margin-top:6mm">
+<b>下一步：</b>按 M0 先把 2.14 的 B-01 与 2.10 的并列口径和常玩玩家确认一次，然后开 <span class="mono">game-ninja</span> 模块。规则层可以独立于前端先跑通——用 <span class="mono">NinjaFixture</span> 构造 7 人局，把 T01–T17 全部打成绿，再开始做牌桌。
+</div>
+
+</body>
+</html>

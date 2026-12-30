@@ -245,7 +245,7 @@ test('混合存档副本在新建关闭、重启和兼容版本回切后保持�
       assert.equal(mixed.prepare('PRAGMA quick_check').get().quick_check,'ok');
     } finally{mixed.close();}
     app=await listen(file,['--platform.uno-create-enabled=false']);
-    assert.deepEqual((await (await fetch(app.url+'/api/games')).json()).map(g=>g.id),['avalon']);
+    assert.deepEqual((await (await fetch(app.url+'/api/games')).json()).map(g=>g.id),['avalon','ninja']);
     for(const practice of [true,false])await call(app.url,cookie,'create',{...setup,practice},400);
     const guest=await session(app.url);
     assert.equal((await call(app.url,guest,'join',{code:waiting.code,name:'来客'})).me,2);

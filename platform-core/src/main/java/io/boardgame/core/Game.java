@@ -37,6 +37,7 @@ public interface Game<S> {
     default boolean settleOnResume() { return false; }
     default boolean canChat(Room<S> room, Player player) { return true; }
     default boolean finalChat(Room<S> room) { return false; }
+    default boolean roomVoice(Room<S> room) { return info().voice() && !room.practice; }
     default boolean canTransmit(Room<S> room, Player player, long now) { return false; }
 
     /** Return a clean state, preserving any lobby settings. */

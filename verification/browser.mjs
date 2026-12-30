@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs';
 import {listen} from './server.mjs';
 import assert from 'node:assert/strict';
 
-export async function withBrowser(run,options=[]) {
+export async function withBrowser(run,options=[],database=':memory:') {
   const {chromium} = createRequire(import.meta.url)('playwright');
   const executablePath = process.env.CHROME_PATH || [
     'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -13,7 +13,7 @@ export async function withBrowser(run,options=[]) {
   const errors=[];
   let app;
   try {
-    app=await listen(':memory:',options);
+    app=await listen(database,options);
     const open=async (width=1280,height=840,context)=>{
       context ??= await browser.newContext({locale:'zh-CN',reducedMotion:'reduce'});
       const page=await context.newPage();

@@ -12,6 +12,8 @@ final class GameRegistry {
     private final Map<String, RoomEngine<?>> entries = new TreeMap<>();
     private final String defaultGame;
     private final boolean unoCreateEnabled;
+    @Value("${platform.ninja-create-enabled:true}")
+    private boolean ninjaCreateEnabled = true;
 
     GameRegistry(List<Game<?>> games, @Value("${platform.default-game}") String defaultGame,
                  @Value("${platform.uno-create-enabled:true}") boolean unoCreateEnabled) {
@@ -32,12 +34,17 @@ final class GameRegistry {
     }
 
     private boolean enabled(Game.Info info) {
-        return unoCreateEnabled || !"uno".equals(info.id());
+        return switch (info.id()) {
+            case "uno" -> unoCreateEnabled;
+            case "ninja" -> ninjaCreateEnabled;
+            default -> true;
+        };
     }
 
     RoomEngine<?> forCreation(String id) {
         var engine = get(id);
-        if (!enabled(engine.game().info())) throw new Invalid("UNO 暂停新建，请通过原房间码加入");
+        var info = engine.game().info();
+        if (!enabled(info)) throw new Invalid(info.title() + " 暂停新建，请通过原房间码加入");
         return engine;
     }
 

@@ -37,7 +37,14 @@ async function enter(state, replace='') {
   const token = generation;
   const spec = games.get(state.game);
   if (!spec) { home(); say('当前页面尚未适配该游戏，请更新后重试'); return; }
-  history.replaceState({},'', '/r/'+state.code);
+  // A reload may arrive before the previous SSE socket closes. Only replace this
+  // history entry's own stream. A separate tab must still claim the seat.
+  const restore = state.game==='ninja';
+  if (restore && !replace && history.state?.room===state.code &&
+      performance.getEntriesByType('navigation')[0]?.type==='reload') {
+    replace = history.state.windowId || '';
+  }
+  history.replaceState(restore ? {room:state.code,windowId:client.windowId} : {},'', '/r/'+state.code);
   page.innerHTML = '<p class="blank">正在连接牌桌…</p>';
   let module;
   try { module = await spec.load(); }
@@ -60,9 +67,9 @@ const events = {
     if (!room) return;
     delete room.self;
     conceal();
-    game.offline();
+    const notice = game.offline();
     page.className = 'disconnected panel';
-    page.innerHTML = '<h2>连接中断，已收起私密信息</h2><p>'+(closed?'请重新连接':'正在重连…')+'</p>'+btn('retryRoom','重新连接','gold');
+    page.innerHTML = '<h2>连接中断，已收起私密信息</h2><p>'+(notice ? esc(notice)+'　' : '')+(closed?'请重新连接':'正在重连…')+'</p>'+btn('retryRoom','重新连接','gold');
   },
   blocked(kind,replace) {
     const code = room.code;
@@ -99,11 +106,11 @@ function renderRoom() {
   const title = games.get(room.game).title;
   const me = room.players.find(p=>p.seat===room.me);
   document.body.dataset.table = waiting?'lobby':room.game;
-  header(title+'　/　'+(waiting?'等候室':finished?'本局结束':room.practice?'单人试玩':room.game==='uno'?'单局速玩':'圆桌夜议'), me.name);
+  header(title+'　/　'+(waiting?'等候室':finished?'本局结束':room.practice?'单人试玩':game.subtitle ?? (room.game==='uno'?'单局速玩':'圆桌夜议')), me.name);
   $('#roomCode').hidden = room.practice;
   $('#roomCode').textContent = '房间 '+room.code;
   const saved = game.beforeRender?.();
-  page.className = waiting?'hall':room.game==='avalon'?'room':'uno';
+  page.className = waiting?'hall':game.tableClass ?? (room.game==='avalon'?'room':'uno');
   page.innerHTML = waiting ? lobby(room,game,chat.render(room)) : game.board();
   if (typing && $('#text')) {
     $('#text').focus({preventScroll:true});
@@ -128,6 +135,7 @@ function act(type, fields={}) {
     if (result.rev>room.rev) update(result);
     else if (type==='chat') renderRoom();
   }, error => {
+    if (game.submitFailed?.(error)) return reconnect();
     if (error.status===400 && /过期|更新|接管|未连接/.test(error.message)) {
       say('牌桌已更新，请重新选择');
       reconnect();

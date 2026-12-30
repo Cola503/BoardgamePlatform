@@ -3,6 +3,9 @@ import {$, page, btn, esc, header, modal, say, message} from '../shared/ui.js';
 // Catalog metadata is data only. Never use a server-provided URL as a module or image.
 export const games = new Map([
   ['avalon', {title:'阿瓦隆', size:7, genre:'身份推理', load:()=>import('../games/avalon/index.js')}],
+  ['ninja', {title:'忍者之夜', size:7, genre:'阵营推理', load:()=>import('../games/ninja/index.js'),
+    tips:'<p>每轮重新分配身份，选两张牌，入夜后依次行动。</p><p>查探流派，为家族争胜。个人荣誉满 10 分的轮末决胜。</p>',
+    timing:'两次选留　·　五段夜间行动', settings:'房主可设置人数、夜间时限和房间语音。'}],
   ['uno', {title:'UNO', size:4, genre:'手牌管理', load:()=>import('../games/uno/index.js')}]
 ]);
 const names = ['松风','白露','小满','青山','暖阳','明月','暮色','星辰','清河','春晓'];
@@ -47,12 +50,12 @@ export function createHub(client, enter) {
       const options = Array.from({length:game.maxPlayers-game.minPlayers+1},(_,i)=>game.minPlayers+i);
       content = `<div class="setup"><section class="box"><div class="panorama ${selected}"></div><div class="inset">
         <h2>${spec.title} <span class="tag">${uno?'经典 108 张':spec.genre}</span></h2><p class="muted">${info(game)}</p>
-        ${uno?'<p>✦　每人 7 张，先出完手牌者胜。</p><p>✦　剩 1 张时记得喊 UNO。</p><p>✦　罚抽不能叠加，可以质疑 +4。</p>':'<p>✦　分辨阵营，组队完成三次任务。</p><p>✦　保护梅林，躲过刺客的指认。</p>'}
+        ${spec.tips ?? (uno?'<p>✦　每人 7 张，先出完手牌者胜。</p><p>✦　剩 1 张时记得喊 UNO。</p><p>✦　罚抽不能叠加，可以质疑 +4。</p>':'<p>✦　分辨阵营，组队完成三次任务。</p><p>✦　保护梅林，躲过刺客的指认。</p>')}
         </div></section><form class="box inset" id="setup">
         <div class="spread"><h2>${practice?'设置试玩':'设置好友房'}</h2>${btn('home','返回大厅','subtle')}</div>
         ${nick()}<div class="label">房间人数</div><div class="capacity">${options.map(n=>btn('size',n,'','data-size="'+n+'" aria-pressed="'+(n===size)+'"')).join('')}</div>
-        <div class="summary"><b>${uno?'单局速玩　·　每回合 30 秒':'推荐身份　·　每人发言 60 秒'}</b>
-        <p>${practice?'其余座位由电脑补齐，开始后直接发牌。':uno?'先出完手牌的人获胜。开局前房主可以调整人数。':'开局前房主可以调整人数、身份、任务顺序和发言时间。'}</p></div>
+        <div class="summary"><b>${spec.timing ?? (uno?'单局速玩　·　每回合 30 秒':'推荐身份　·　每人发言 60 秒')}</b>
+        <p>${practice?'其余座位由电脑补齐，开始后直接发牌。':spec.settings ?? (uno?'先出完手牌的人获胜。开局前房主可以调整人数。':'开局前房主可以调整人数、身份、任务顺序和发言时间。')}</p></div>
         ${submit(setupLabel())}</form></div>`;
     }
     page.innerHTML = '<div id="sessionTip" role="status"></div>' + content;

@@ -15,6 +15,7 @@
         <module>platform-core</module>
         <module>game-avalon</module>
         <module>game-uno</module>
+        <module>game-ninja</module>
         <module>platform-server</module>
     </modules>
     <properties>

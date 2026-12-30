@@ -92,6 +92,8 @@ final class LiveRoom<S> {
         }
         Room<S> prior = room;
         room = next;
+        if (prior != null && game.roomVoice(prior) && !game.roomVoice(next))
+            streams.values().forEach(stream -> stream.listening = false);
         committed = bytes;
         expiresAt = expiry;
         expiryPending = false;
@@ -216,7 +218,7 @@ final class LiveRoom<S> {
                 yield deleted || room.member(key) == null ? null : project(room.member(key), source.active());
             }
             case "listen" -> {
-                require(game.info().voice() && !room.practice);
+                require(game.roomVoice(room));
                 source.listening = a.flag("enabled");
                 broadcast();
                 yield Map.of("ok", true);

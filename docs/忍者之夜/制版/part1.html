@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>忍者之夜 · 网页版规则与开发方案</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 15mm 14mm; }
+@page cover { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 10.1pt; line-height: 1.62; color: #1c2430;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+p { margin: 5pt 0; text-align: justify; orphans: 2; widows: 2; }
+h1, h2, h3, h4 { font-weight: 700; color: #12263f; line-height: 1.35; }
+h1.chapter {
+  font-size: 20pt; color: #8C1F1C; margin: 0 0 4mm 0; padding-bottom: 2.5mm;
+  border-bottom: 2.4pt double #8C1F1C; break-before: page; letter-spacing: .04em;
+}
+h1.chapter .num { font-size: 26pt; margin-right: 3mm; color: #1F3A5F; }
+h2 { break-after: avoid; font-size: 13.2pt; margin: 6mm 0 2mm; padding-left: 2.6mm; border-left: 3.2pt solid #8C1F1C; }
+h3 { break-after: avoid; font-size: 11pt; margin: 4mm 0 1.6mm; color: #1F3A5F; }
+h4 { font-size: 10.2pt; margin: 3mm 0 1mm; color: #4a4136; }
+.lead { font-size: 10.6pt; color: #33404f; background: #f7f5f0; border-left: 3pt solid #C8A24A; padding: 3mm 4mm; margin: 3mm 0 5mm; }
+ul, ol { margin: 4pt 0 4pt 0; padding-left: 6.2mm; }
+li { margin: 2.2pt 0; text-align: left; }
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 3.5mm; font-size: 8.7pt; line-height: 1.45; }
+thead { display: table-header-group; }
+th { background: #1F3A5F; color: #fff; font-weight: 600; text-align: left; padding: 1.6mm 2mm; border: .4pt solid #1F3A5F; }
+td { padding: 1.5mm 2mm; border: .4pt solid #c8ccd3; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f6f7f9; }
+tr { break-inside: avoid; }
+table.compact td, table.compact th { padding: 1.1mm 1.6mm; font-size: 8.3pt; }
+.note { background: #fbf6ea; border-left: 3pt solid #C8A24A; padding: 2.4mm 3.4mm; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+.warn { background: #fdf0ef; border-left: 3pt solid #B3272D; padding: 2.4mm 3.4mm; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; background: #f1f2f4; padding: 0 1mm; border-radius: 1mm; }
+pre { font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.45; background: #f4f5f7; border-left: 2.4pt solid #8C1F1C; padding: 2.4mm 3mm; white-space: pre-wrap; break-inside: avoid; margin: 2.5mm 0; }
+.tag { display: inline-block; font-size: 7.6pt; padding: .3mm 1.4mm; border-radius: 1mm; background: #e8ecf2; color: #1F3A5F; margin-right: 1mm; }
+.tag.red { background: #f7e3e3; color: #8C1F1C; }
+.tag.gold { background: #f6edd6; color: #7a5c14; }
+.tag.purple { background: #ece4f3; color: #5a3f78; }
+.kicker { font-size: 8.6pt; letter-spacing: .18em; color: #8C1F1C; text-transform: uppercase; margin-bottom: 1mm; }
+.small { font-size: 8.6pt; color: #5b6675; }
+.center { text-align: center; }
+
+/* 封面 */
+.cover { page: cover; position: relative; height: 296mm; width: 210mm; margin: 0; overflow: hidden; break-after: page; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.coverMask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,12,20,.55) 0%, rgba(8,12,20,.10) 30%, rgba(8,12,20,.34) 52%, rgba(8,12,20,.90) 74%, rgba(8,12,20,.97) 100%); }
+.coverText { position: absolute; left: 18mm; right: 18mm; bottom: 20mm; color: #fff; }
+.coverKicker { font-size: 8.8pt; letter-spacing: .26em; color: #E9CB8A; margin-bottom: 3mm; }
+.coverTitle { font-size: 54pt; margin: 0; color: #fff; letter-spacing: .12em; text-shadow: 0 2mm 6mm rgba(0,0,0,.45); }
+.coverSub { font-size: 13pt; color: #f1e4cb; margin-top: 2mm; letter-spacing: .06em; }
+.coverLine { width: 34mm; height: 2.6pt; background: #C0392B; margin: 5mm 0 4mm; }
+.coverDesc { font-size: 11pt; color: #e8e2d6; margin: 0 0 5mm; }
+.coverMeta { font-size: 8.6pt; color: #b9b2a4; letter-spacing: .04em; }
+
+/* 目录 */
+.toc { margin-top: 3mm; }
+.toc ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 9mm; }
+.toc > ol > li { break-inside: avoid; margin: 0 0 2.2mm; font-size: 9.2pt; }
+.toc .l1 { font-weight: 700; color: #8C1F1C; font-size: 9.8pt; }
+.toc .l2 { color: #33404f; padding-left: 4mm; font-size: 8.9pt; }
+.toc .n { display: inline-block; min-width: 8mm; color: #1F3A5F; }
+
+/* 信息页 */
+.metaGrid { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin-top: 2mm; }
+.metaGrid td { border: none; border-bottom: .4pt solid #dfe2e7; padding: 2.4mm 1mm; vertical-align: top; }
+.metaGrid td.k { width: 30mm; color: #6b7686; }
+
+/* 卡面示意 */
+.wire { position: relative; width: 62mm; height: 106mm; border: 1pt solid #1F3A5F; background: #fff; margin: 0 0 3mm; }
+.wire .zone { position: absolute; border: .6pt dashed #9aa4b1; display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #6b7686; text-align: center; }
+.wire .z1 { left: 2mm; top: 2mm; right: 2mm; height: 62mm; background: #efe9dd url('../素材/卡面样张.jpg') center/cover no-repeat; color: #fff; text-shadow: 0 0 2mm rgba(0,0,0,.7); border-style: solid; }
+.wire .z2 { right: 3mm; top: 3mm; width: 9mm; height: 9mm; border-radius: 50%; background: #8C1F1C; color: #fff; border: none; font-size: 9pt; font-weight: 700; }
+.wire .z3 { left: 2mm; top: 66mm; right: 2mm; height: 7mm; }
+.wire .z4 { left: 2mm; top: 74mm; right: 2mm; height: 11mm; }
+.wire .z5 { left: 2mm; top: 86mm; right: 2mm; height: 18mm; }
+.legend { font-size: 8.6pt; }
+.legend td { border-bottom: .4pt solid #e3e6ea; }
+.legend .no { display: inline-block; width: 5mm; height: 5mm; line-height: 5mm; text-align: center; background: #8C1F1C; color: #fff; font-size: 7.6pt; border-radius: 50%; margin-right: 1.6mm; }
+.split { display: flex; gap: 7mm; align-items: flex-start; }
+.split > div { flex: 1; }
+
+/* 牌桌线框 */
+.tableau { width: 100%; border: 1pt solid #1F3A5F; background: #f4f6f9; padding: 3mm; font-size: 8pt; }
+.tableau .row { display: flex; gap: 3mm; margin-bottom: 3mm; }
+.tableau .cell { flex: 1; border: .6pt dashed #7e8a99; background: #fff; padding: 2.2mm; min-height: 12mm; }
+.tableau .cell b { font-size: 8pt; color: #1F3A5F; }
+.tableau .cell span { display: block; font-size: 7.2pt; color: #7b8592; margin-top: .6mm; }
+.track { display: flex; gap: 2mm; }
+.track div { flex: 1; text-align: center; padding: 1.6mm 1mm; border: .6pt solid #B3272D; background: #fdf3f2; font-size: 7.4pt; color: #8C1F1C; }
+.track div.on { background: #8C1F1C; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="cover">
+  <img src="../素材/封面.jpg" alt="剪纸风格忍者之夜封面">
+  <div class="coverMask"></div>
+  <div class="coverText">
+    <div class="coverKicker">BOARDGAMEPLATFORM · GAME #3</div>
+    <h1 class="coverTitle">忍者之夜</h1>
+    <div class="coverSub">Night of the Ninja　—　PC 端网页版</div>
+    <div class="coverLine"></div>
+    <p class="coverDesc">完整规则 · 44 张卡牌设计 · 圆桌游馆接入开发方案</p>
+    <div class="coverMeta">版本 v1.0　｜　2026-12-29　｜　目标工程 D:\Project\BoardgamePlatform</div>
+  </div>
+</section>
+
+<!-- ============ 文档信息 ============ -->
+<h1 class="chapter" style="break-before:auto"><span class="num">00</span>文档说明</h1>
+
+<table class="metaGrid">
+  <tr><td class="k">文档名称</td><td>忍者之夜 · 网页版规则与开发方案</td></tr>
+  <tr><td class="k">文档版本</td><td>v1.0（首版，规则冻结稿）</td></tr>
+  <tr><td class="k">编写日期</td><td>2026-12-29</td></tr>
+  <tr><td class="k">适用工程</td><td>BoardgamePlatform · 圆桌游馆（Java 21 + Spring Boot 4.0.9 模块化单体）</td></tr>
+  <tr><td class="k">规则基准</td><td>Brotherwise Games《Night of the Ninja》第 1 版第 1 印规则书（2020/2021）、官方 FAQ + 策略指南；繁体中文版（狗吠火车 / 栢龙）术语</td></tr>
+  <tr><td class="k">目标读者</td><td>产品 / 规则策划、客户端与服务端开发、测试与验收</td></tr>
+  <tr><td class="k">配套产出</td><td>本文档 PDF；<span class="mono">game-ninja</span> 规则模块；<span class="mono">static/games/ninja</span> 牌桌；接口与判例文档增补</td></tr>
+</table>
+
+<h3>三条阅读建议</h3>
+<ul>
+  <li>只想核对玩法：读 <b>第 2 章</b>，其中 2.12 是一局完整的示例局，2.13–2.14 是所有容易吵起来的判例。</li>
+  <li>要评估工作量与排期：读 <b>第 4 章</b> 的 4.2–4.6（模型与协议）和 4.12（里程碑与工作量）。</li>
+  <li>要做美术或印厂打样：读 <b>第 3 章</b> 的 3.3–3.6，含尺寸、分区坐标与配色值。</li>
+</ul>
+
+<div class="note">
+<b>本方案的立场：</b>线上版只做“把实体动作等价搬到电脑上”，不改任何胜负判定。实体里靠手势、目光和桌谈完成的部分（同时亮牌、临时反悔、私下看牌后说谎），线上用“同步决策窗 + 私密视图 + 聊天/语音”逐项对应，并在 2.14 逐条登记为<b>实现约定</b>，与规则本身分开管理。后续若正式引入官方 2 人变体或扩展，按新增版本号处理，不覆盖 v1 快照。
+</div>
+
+<h3>修订记录</h3>
+<table class="compact">
+  <thead><tr><th style="width:18mm">版本</th><th style="width:24mm">日期</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>v1.0</td><td>2026-12-29</td><td>首版：完整规则、44 张卡牌规格、模块与协议设计、里程碑与验收清单。</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 目录 ============ -->
+<h1 class="chapter" style="break-before:page"><span class="num">§</span>目录</h1>
+<nav class="toc">
+<ol>
+  <li class="l1"><span class="n">1</span>项目概述</li>
+  <li class="l2"><span class="n">1.1</span>产品目标与定位</li>
+  <li class="l2"><span class="n">1.2</span>与实体版的一致性基线</li>
+  <li class="l2"><span class="n">1.3</span>范围与非目标</li>
+  <li class="l2"><span class="n">1.4</span>术语与命名对照</li>
+  <li class="l2"><span class="n">1.5</span>交付物清单</li>
+
+  <li class="l1"><span class="n">2</span>游戏规则（完整规范）</li>
+  <li class="l2"><span class="n">2.1</span>组件</li>
+  <li class="l2"><span class="n">2.2</span>人数配置与开局设置</li>
+  <li class="l2"><span class="n">2.3</span>胜利条件</li>
+  <li class="l2"><span class="n">2.4</span>一轮的四个步骤</li>
+  <li class="l2"><span class="n">2.5</span>轮抽细则</li>
+  <li class="l2"><span class="n">2.6</span>夜晚：同时亮牌与序号结算</li>
+  <li class="l2"><span class="n">2.7</span>五个阶段逐条</li>
+  <li class="l2"><span class="n">2.8</span>三张特殊牌</li>
+  <li class="l2"><span class="n">2.9</span>死亡与“死人还能说话”</li>
+  <li class="l2"><span class="n">2.10</span>揭示与排名比较算法</li>
+  <li class="l2"><span class="n">2.11</span>荣誉标记与终局</li>
+  <li class="l2"><span class="n">2.12</span>完整示例局（7 人）</li>
+  <li class="l2"><span class="n">2.13</span>官方 FAQ 判例</li>
+  <li class="l2"><span class="n">2.14</span>线上实现约定与边界判例</li>
+
+  <li class="l1"><span class="n">3</span>卡牌设计</li>
+  <li class="l2"><span class="n">3.1</span>牌表总览（44 张）</li>
+  <li class="l2"><span class="n">3.2</span>流派牌设计</li>
+  <li class="l2"><span class="n">3.3</span>忍者牌卡面版式规范</li>
+  <li class="l2"><span class="n">3.4</span>33 张忍者牌逐张规格</li>
+  <li class="l2"><span class="n">3.5</span>状态标记与图标体系</li>
+  <li class="l2"><span class="n">3.6</span>美术风格与素材清单</li>
+  <li class="l2"><span class="n">3.7</span>动效与音效</li>
+  <li class="l2"><span class="n">3.8</span>可打印版本（可选）</li>
+
+  <li class="l1"><span class="n">4</span>开发方案</li>
+  <li class="l2"><span class="n">4.1</span>技术栈与现有平台</li>
+  <li class="l2"><span class="n">4.2</span>新增模块与类清单</li>
+  <li class="l2"><span class="n">4.3</span>领域模型与快照</li>
+  <li class="l2"><span class="n">4.4</span>阶段状态机</li>
+  <li class="l2"><span class="n">4.5</span>命令协议</li>
+  <li class="l2"><span class="n">4.6</span>视图投影与隐私矩阵</li>
+  <li class="l2"><span class="n">4.7</span>计时、超时与电脑玩家</li>
+  <li class="l2"><span class="n">4.8</span>随机性与可复现</li>
+  <li class="l2"><span class="n">4.9</span>前端牌桌设计</li>
+  <li class="l2"><span class="n">4.10</span>接入平台的六个步骤</li>
+  <li class="l2"><span class="n">4.11</span>测试与验收清单</li>
+  <li class="l2"><span class="n">4.12</span>里程碑与工作量</li>
+  <li class="l2"><span class="n">4.13</span>风险与对策</li>
+
+  <li class="l1"><span class="n">A</span>附录 A · 卡牌数据表结构</li>
+  <li class="l1"><span class="n">B</span>附录 B · 判例索引</li>
+  <li class="l1"><span class="n">C</span>附录 C · 参考资料与合规提示</li>
+</ol>
+</nav>
+
+<!-- ============ 第 1 章 ============ -->
+<h1 class="chapter"><span class="num">1</span>项目概述</h1>
+
+<p class="lead">给圆桌游馆加第三款游戏：《忍者之夜》。它和前两款互补——阿瓦隆是长局、强对抗的身份推理，UNO 是纯手牌管理，《忍者之夜》是 5 分钟一轮、每轮重开阵营、死人也能得分的高人数社交推理，正好补上“8–11 人还能开局”的位置。</p>
+
+<h2>1.1 产品目标与定位</h2>
+<p>做出一个<b>能在浏览器里完整打完一局 4–11 人《忍者之夜》</b>的牌桌：建房 → 等候 → 发牌 → 两轮轮抽 → 夜晚五阶段 → 揭示 → 结算 → 下一轮 → 有人到 10 分终局。规则判定与实体版逐条一致，仅在“同时动作”的时机上做等价替代。</p>
+
+<table>
+  <thead><tr><th style="width:26mm">维度</th><th>目标</th></tr></thead>
+  <tbody>
+    <tr><td>规则一致性</td><td>胜负、平局、卡牌效果、结算顺序与官方规则书 1:1；所有偏差登记在 2.14，可逐条评审。</td></tr>
+    <tr><td>人数</td><td>4–11 人，好友房与单人试玩（电脑补位）都支持；8 人以上不因为等待而拖慢。</td></tr>
+    <tr><td>单轮时长</td><td>真人局 5–8 分钟；同步窗与反应窗默认值可调，房主可在等候室改。</td></tr>
+    <tr><td>信息公平</td><td>服务器只投影“这个人此刻应该看到的东西”；私人信息（流派、手牌、标记分值）永不出现在公共视图。</td></tr>
+    <tr><td>可接续</td><td>刷新、断线、换窗口都能回到原座位；房主掉线 60 秒后自动移交（平台已有逻辑）。</td></tr>
+    <tr><td>可运营</td><td>沿用现有 <span class="mono">/api/games</span> 目录开关，可单独关闭新建而不影响已开局房间。</td></tr>
+  </tbody>
+</table>
+
+<h2>1.2 与实体版的一致性基线</h2>
+<p>实体版有大量动作依赖“人眼 + 人手 + 嘴”：同时亮牌、偷看别人牌、当面说“我是仙鹤 2 号”。线上必须把这些动作翻译成机器可判定的事件，同时不改变任何一条胜负规则。逐项对应关系如下。</p>
+
+<table>
+  <thead><tr><th style="width:32mm">实体动作</th><th style="width:52mm">线上等价实现</th><th>是否改动规则</th></tr></thead>
+  <tbody>
+    <tr><td>暗抽流派牌、自己看一眼</td><td>发牌即私密投影；本人 <span class="mono">self.house</span> 可见，他人不可见</td><td>否</td></tr>
+    <tr><td>三人手牌、留一传二、再留一弃一</td><td>服务端一次性发 3 张，两轮 <span class="mono">pick</span>，第二张由服务端从收到的 2 张中提供</td><td>否</td></tr>
+    <tr><td>“谁有密探？”全场同时亮牌</td><td>每阶段开 15 秒同步决策窗，窗内所有人秘密提交，窗关闭后统一公开并按序号结算</td><td>否（时序等价）</td></tr>
+    <tr><td>看了牌向全桌撒谎</td><td>私密视图 + 房内聊天/语音；系统不替玩家公开任何信息</td><td>否</td></tr>
+    <tr><td>被刺杀时甩出镜僧/殉道者</td><td>击杀进入 10 秒反应窗，仅被杀者可见“是否反制”</td><td>否（时序等价）</td></tr>
+    <tr><td>从布袋里摸一枚荣誉标记</td><td>服务端从剩余标记池随机抽取，仅本人可见分值</td><td>否</td></tr>
+    <tr><td>隐士随机看对方一张手牌</td><td>服务端从目标剩余手牌中随机抽一张投影给施放者（符合官方 FAQ）</td><td>否</td></tr>
+    <tr><td>变形者把两张流派牌对调</td><td>服务端交换两张牌归属；被换者此后 <span class="mono">self.house</span> 显示“未知”，需再用牌查看</td><td>否</td></tr>
+    <tr><td>“我看着你打错了”——打错牌收回</td><td>同步窗内可撤回（未公开），窗关闭后不可撤回</td><td>否</td></tr>
+  </tbody>
+</table>
+
+<h2>1.3 范围与非目标</h2>
+<div class="split">
+  <div>
+    <h3>本期做（v1.0）</h3>
+    <ul>
+      <li>4–11 人好友房、单人试玩、再来一局。</li>
+      <li>33 张忍者牌 + 11 张流派牌 + 35 枚荣誉标记的完整结算。</li>
+      <li>桌上聊天；语音沿用平台现有能力（默认关闭，房间可开）。</li>
+      <li>对局日志（谁在哪个阶段出了几号牌、谁死了、谁拿了几枚标记）。</li>
+      <li>电脑玩家（仅用自己可见信息决策）。</li>
+    </ul>
+  </div>
+  <div>
+    <h3>本期不做</h3>
+    <ul>
+      <li>官方 2 人变体（每人控 3 名成员）——规则书单独发布，留作 v1.1。</li>
+      <li>观战席、回放录制、排行榜与赛季。</li>
+      <li>自定义牌组 / 玩家自制卡（会破坏“与实体一致”的基线）。</li>
+      <li>实体美术资源的直接复用（版权，见附录 C）。</li>
+      <li>跨服多实例（平台当前为单实例单写者）。</li>
+    </ul>
+  </div>
+</div>
+
+<h2>1.4 术语与命名对照</h2>
+<p>繁体中文版与简体习惯译名不一致，工程里统一用<b>英文标识 + 简体展示名</b>，避免同一张牌出现三种叫法。</p>
+
+<table class="compact">
+  <thead><tr><th style="width:22mm">英文 / 工程标识</th><th style="width:26mm">简体展示名</th><th style="width:24mm">繁体版叫法</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>House · <span class="mono">LOTUS / CRANE / RONIN</span></td><td>莲华 / 仙鹤 / 浪人</td><td>蓮花 / 仙鶴 / 浪人</td><td>三个阵营；浪人只在奇数人局出现</td></tr>
+    <tr><td>Rank</td><td>位阶（1 最高）</td><td>數字</td><td>流派牌上的 1–5；比较时数字小者胜</td></tr>
+    <tr><td>Spy</td><td>密探</td><td>密探</td><td>阶段 1</td></tr>
+    <tr><td>Mystic</td><td>隐士</td><td>隱士</td><td>阶段 2</td></tr>
+    <tr><td>Trickster</td><td>骗徒</td><td>騙徒</td><td>阶段 3，六张各不相同</td></tr>
+    <tr><td>Blind Assassin</td><td>盲眼刺客</td><td>盲眼刺客</td><td>阶段 4</td></tr>
+    <tr><td>Shinobi</td><td>上忍</td><td>上忍</td><td>阶段 5</td></tr>
+    <tr><td>Honor token</td><td>荣誉标记</td><td>榮譽標記</td><td>值 2/3/4，暗扣</td></tr>
+    <tr><td>Draft</td><td>轮抽</td><td>輪抽</td><td>每人留 2 弃 1</td></tr>
+    <tr><td>House Reveal</td><td>揭示</td><td>揭示</td><td>存活者亮牌定胜负</td></tr>
+  </tbody>
+</table>
+
+<h2>1.5 交付物清单</h2>
+<table>
+  <thead><tr><th style="width:44mm">交付物</th><th style="width:30mm">位置</th><th>验收口径</th></tr></thead>
+  <tbody>
+    <tr><td>本文档（PDF）</td><td><span class="mono">docs/忍者之夜/</span></td><td>规则可被人按文操作打完一局；卡表与代码一致</td></tr>
+    <tr><td>规则模块 <span class="mono">game-ninja</span></td><td><span class="mono">game-ninja/</span></td><td><span class="mono">mvn -Pcoverage verify</span> 全绿，规则用例覆盖五阶段与全部特殊牌</td></tr>
+    <tr><td>牌桌前端</td><td><span class="mono">static/games/ninja/</span></td><td>桌面与手机各一档布局；无横向滚动；断线可恢复</td></tr>
+    <tr><td>接口与判例增补</td><td><span class="mono">docs/接口功能.md</span>、<span class="mono">docs/圆桌游馆/03-接口与边界判例.md</span></td><td>新增命令、视图字段、错误码与 2.14 判例一一对应</td></tr>
+    <tr><td>自动化验证</td><td><span class="mono">verification/ninja.test.mjs</span></td><td>建房到终局的脚本化对局；隐私断言（他人流派/手牌不可见）</td></tr>
+  </tbody>
+</table>

@@ -34,7 +34,7 @@ test('大厅、阿瓦隆六种人数、隐私面板与窗口生命周期',()=>wi
   p.on('dialog',d=>d.accept());
   await p.goto(url);
   await visible(p,'[data-game=uno]');
-  assert.deepEqual(await p.locator('.gameCard').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),['avalon','uno']);
+  assert.deepEqual(await p.locator('.gameCard').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),['avalon','ninja','uno']);
   await p.evaluate(()=>document.fonts.ready);
   await shot(p,'01-游戏大厅');
   await p.click('[data-do=read][data-game=avalon]');
